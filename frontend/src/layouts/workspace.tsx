@@ -7,6 +7,7 @@ import { Operations } from '@/pages/operations';
 import { Inventory } from '@/pages/inventory';
 import { DashboardIndicators, TrendAnalysis } from '@/components/dashboard/dashboard-indicators';
 import { OverviewDashboard } from '@/components/dashboard/overview-dashboard';
+import { BrandLogo } from '@/components/brand-logo';
 import { usePersistentState } from '@/hooks/use-persistent-state';
 import { useApiData } from '@/hooks/use-api-data';
 import { isApiUser, type TramaUser } from '@/services/auth.client';
@@ -125,7 +126,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
   return <div className="workspace">
     <aside className={menu ? 'sidebar open' : 'sidebar'}>
       <button className="workspace-logo" type="button" onClick={() => { setMode('Visão Geral'); setMenu(false); }} aria-label="Abrir visão geral da TRAMA">
-        <img src="/images/trama-logo.png" alt="TRAMA — Tecendo relações no mercado do Agreste" />
+        <BrandLogo />
       </button>
       <span className="workspace-label">{user.company.toLocaleUpperCase('pt-BR')}</span>
       <nav aria-label="Módulos da plataforma">
