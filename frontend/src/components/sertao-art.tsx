@@ -17,9 +17,9 @@ export function SertaoBand({ className }: { className?: string }) {
       <path d="M0 120V78c90-22 170-30 260-14s170 18 250-6 170-40 270-20 180 34 260 18 120-26 160-24v88z" fill="#f6e0c8" />
       <path d="M0 120V96c110-16 210-10 310 2s190 6 280-12 200-22 300-4 210 14 310-6v44z" fill="#efcfac" />
       <path d="M420 120c80-26 180-34 290-20s200 8 280-6 150-12 210 0v26z" fill="#e7bb8f" />
-      <CactusShape x={905} y={104} scale={0.9} color="#8d9a5b" />
-      <CactusShape x={1010} y={100} scale={1.25} color="#7d8a4c" />
-      <CactusShape x={1120} y={108} scale={0.7} color="#97a466" />
+      <CactusShape x={905} y={104} scale={0.9} color="#5f8a3a" />
+      <CactusShape x={1010} y={100} scale={1.25} color="#4f7a2c" />
+      <CactusShape x={1120} y={108} scale={0.7} color="#6f9a48" />
       <circle cx="1060" cy="34" r="16" fill="#f3c27a" opacity=".55" />
     </svg>
   );
@@ -30,7 +30,7 @@ export function CactusArt({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="-30 -66 60 72" aria-hidden="true" focusable="false">
       <ellipse cx="0" cy="2" rx="24" ry="4" fill="#efd4b4" />
-      <CactusShape x={0} y={0} color="#7d8a4c" />
+      <CactusShape x={0} y={0} color="#4f7a2c" />
     </svg>
   );
 }

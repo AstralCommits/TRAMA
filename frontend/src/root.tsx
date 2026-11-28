@@ -63,7 +63,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-	return <><Outlet /><footer className="site-footer site-footer-enhanced"><a className="footer-logo" href="/#inicio" aria-label="TRAMA — voltar ao início"><BrandLogo tagline={false} /></a><span>Agreste pernambucano · Gestão para a cadeia têxtil<br/>© 2026 TRAMA · Tecendo relações no mercado do Agreste.</span><button className="text-button" onClick={openCookiePreferences}>Preferências de cookies</button></footer><CookieBanner /></>;
+	return <><Outlet /><footer className="site-footer site-footer-enhanced"><a className="footer-logo" href="/#inicio" aria-label="TRAMA — voltar ao início"><BrandLogo variant="wordmark" /></a><span>Agreste pernambucano · Gestão para a cadeia têxtil<br/>© 2026 TRAMA · Tecendo relações no mercado do Agreste.</span><button className="text-button" onClick={openCookiePreferences}>Preferências de cookies</button></footer><CookieBanner /></>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

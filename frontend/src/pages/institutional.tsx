@@ -8,8 +8,9 @@ import {
   Sprout,
   X,
 } from 'lucide-react';
-import { banner } from '@/data/demo';
 import { BrandLogo } from '@/components/brand-logo';
+import { FlowerSvg, NeedleThread, StitchWave, VillageLine } from '@/components/home-art';
+import { SertaoBand } from '@/components/sertao-art';
 
 const navigation = [
   ['Início', 'inicio'],
@@ -44,11 +45,11 @@ export function Institutional({ enter }: { enter: (mode: string) => void }) {
 
   return (
     <>
-      <div className="regional-banner" style={{ backgroundImage: `url(${banner})` }} aria-hidden="true" />
-      <header className="site-nav">
+      <header className="site-nav home-nav">
         <a className="site-logo-link" href="#inicio" aria-label="TRAMA — início" onClick={closeMenu}>
-          <BrandLogo />
+          <BrandLogo variant="wordmark" />
         </a>
+        <span className="home-nav-divider" aria-hidden="true" />
         <button
           className="mobile-toggle site-mobile-toggle"
           aria-label={menu ? 'Fechar menu' : 'Abrir menu'}
@@ -60,7 +61,7 @@ export function Institutional({ enter }: { enter: (mode: string) => void }) {
         </button>
         <nav className={menu ? 'open' : ''} aria-label="Navegação principal">
           {navigation.map(([label, id]) => (
-            <a key={id} href={`#${id}`} onClick={closeMenu}>{label}</a>
+            <a key={id} href={`#${id}`} onClick={closeMenu} aria-current={id === 'inicio' ? 'page' : undefined}>{label}</a>
           ))}
           <button className="text-button site-login" type="button" onClick={() => { closeMenu(); enter('Entrar'); }}>
             Entrar
@@ -73,33 +74,74 @@ export function Institutional({ enter }: { enter: (mode: string) => void }) {
 
       <main className="site-main">
 
-        <section id="inicio" className="hero">
-          <div className="eyebrow"><span /> FEITA NO AGRESTE. PENSADA PARA VOCÊ.</div>
-          <h1>Quem tece o futuro<br />precisa de <em>uma boa trama.</em></h1>
-          <p>
-            Da oficina à feira, do primeiro corte à próxima conquista.<br />
-            Gestão e inteligência comercial para quem faz a moda acontecer.
-          </p>
-          <div className="hero-actions">
-            <button type="button" onClick={() => enter('Cadastrar-se')}>
-              Começar agora <ArrowUpRight size={18} />
+        <section id="inicio" className="home-hero">
+          <FlowerSvg className="home-flower home-flower-top" />
+          <div className="home-hero-copy">
+            <div className="home-eyebrow">FEITA NO AGRESTE, PENSADA PARA VOCÊ.</div>
+            <h1>
+              Quem tece o futuro<br />precisa de{' '}
+              <span className="home-stitch-highlight">uma boa trama.<NeedleThread className="home-needle" /></span>
+            </h1>
+            <p>
+              Da oficina à feira, do primeiro corte à próxima conquista.<br />
+              Gestão e inteligência comercial para quem faz a moda acontecer.
+            </p>
+            <div className="home-hero-actions">
+              <button type="button" className="home-button-primary" onClick={() => enter('Cadastrar-se')}>
+                Começar agora <ArrowUpRight size={18} />
+              </button>
+              <a className="home-button-outline" href="#plataforma">Conhecer a plataforma</a>
+            </div>
+            <button className="home-demo-link" type="button" onClick={() => enter('Entrar na demonstração')}>
+              Entrar na demonstração <span aria-hidden="true">→</span>
             </button>
-            <a className="outline-button" href="#plataforma">Conhecer a plataforma</a>
           </div>
-          <button className="demo-link" type="button" onClick={() => enter('Entrar na demonstração')}>
-            Entrar na demonstração <span>→</span>
-          </button>
-          <div className="hero-bottom">
+          <div className="home-hero-art">
+            <img
+              className="home-hero-photo"
+              src="/images/home-oficina.jpg"
+              alt="Ateliê de confecção com manequim vestindo chita vermelha, máquina de costura, carretéis, notebook com o painel da TRAMA e tecidos estampados, com cactos e o pôr do sol do sertão na janela."
+              width={1536}
+              height={864}
+            />
+            <div className="stitch-tag home-stitch-tag">
+              <Scissors size={24} />
+              <span>Raízes locais.<br /><strong>Novas possibilidades.</strong></span>
+            </div>
+          </div>
+          <div className="hero-bottom home-cities">
             <span>SANTA CRUZ DO CAPIBARIBE</span>
             <span className="star">✳</span>
             <span>TORITAMA</span>
             <span className="star">✳</span>
             <span>CARUARU</span>
           </div>
-          <div className="stitch-tag">
-            <Scissors size={24} />
-            <span>Raízes locais.<br /><strong>Novas possibilidades.</strong></span>
+        </section>
+
+        <div className="home-wave" aria-hidden="true">
+          <StitchWave className="home-wave-line" />
+          <FlowerSvg className="home-flower home-flower-left" />
+          <FlowerSvg className="home-flower home-flower-mid" />
+        </div>
+
+        <section className="home-bridge" aria-labelledby="home-bridge-title">
+          <div className="home-bridge-photo">
+            <img
+              className="home-bridge-rack"
+              src="/images/home-arara.jpg"
+              alt="Arara com camisetas amarela, laranja, vermelha, branca e verde ao lado de uma cortina de chita vermelha."
+              width={1536}
+              height={864}
+              loading="lazy"
+            />
           </div>
+          <div className="home-bridge-copy">
+            <h2 id="home-bridge-title">
+              A TRAMA é a ponte entre{' '}<br />a <mark>tradição do Agreste</mark> e as{' '}<br />novas oportunidades da moda.
+            </h2>
+            <p>Tecnologia, gestão e conexão para fortalecer confecções, ateliês e empreendedores da nossa região.</p>
+          </div>
+          <VillageLine className="home-bridge-village" />
         </section>
 
         <section id="sobre" className="story story-origin">
@@ -126,7 +168,7 @@ export function Institutional({ enter }: { enter: (mode: string) => void }) {
             {features.map(({ icon: Icon, title, description }, index) => (
               <article key={title}>
                 <div className="offer-index">0{index + 1}</div>
-                <Icon size={30} strokeWidth={1.6} />
+                <span className="offer-icon"><Icon size={24} strokeWidth={1.9} /></span>
                 <h3>{title}</h3>
                 <p>{description}</p>
               </article>
@@ -170,10 +212,11 @@ export function Institutional({ enter }: { enter: (mode: string) => void }) {
             </div>
           </div>
           <div className="closing-seal" aria-hidden="true">
-            <Scissors size={34} /><span>TRAMA</span>
+            <img className="closing-seal-logo" src="/images/trama-logo-t.png" alt="" width={389} height={512} /><span>TRAMA</span>
             <small>TECENDO RELAÇÕES<br />NO MERCADO DO AGRESTE</small>
           </div>
         </section>
+        <SertaoBand className="home-foot-art" />
       </main>
     </>
   );
