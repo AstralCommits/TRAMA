@@ -11,11 +11,13 @@ import type { Route } from './+types/root';
 import stylesheet from "./index.css?url";
 import { siteOrigin } from '@/utils/site-origin.server';
 import { CookieBanner } from '@/components/cookie-banner';
+import { BrandLogo } from '@/components/brand-logo';
 import { openCookiePreferences } from '@/utils/cookie-consent';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet },
-	{ rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+	{ rel: 'icon', href: '/favicon.png', type: 'image/png' },
+	{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
 	{
 		rel: 'preconnect',
@@ -61,7 +63,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-	return <><Outlet /><footer className="site-footer site-footer-enhanced"><a className="footer-logo" href="/#inicio" aria-label="TRAMA — voltar ao início"><img src="/images/trama-logo.png" alt="TRAMA — Tecendo relações no mercado do Agreste" /></a><span>Agreste pernambucano · Gestão para a cadeia têxtil<br/>© 2026 TRAMA · Tecendo relações no mercado do Agreste.</span><button className="text-button" onClick={openCookiePreferences}>Preferências de cookies</button></footer><CookieBanner /></>;
+	return <><Outlet /><footer className="site-footer site-footer-enhanced"><a className="footer-logo" href="/#inicio" aria-label="TRAMA — voltar ao início"><BrandLogo tagline={false} /></a><span>Agreste pernambucano · Gestão para a cadeia têxtil<br/>© 2026 TRAMA · Tecendo relações no mercado do Agreste.</span><button className="text-button" onClick={openCookiePreferences}>Preferências de cookies</button></footer><CookieBanner /></>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

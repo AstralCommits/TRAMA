@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { banner } from '@/data/demo';
+import { BrandLogo } from '@/components/brand-logo';
 
 const navigation = [
   ['Início', 'inicio'],
@@ -46,7 +47,7 @@ export function Institutional({ enter }: { enter: (mode: string) => void }) {
       <div className="regional-banner" style={{ backgroundImage: `url(${banner})` }} aria-hidden="true" />
       <header className="site-nav">
         <a className="site-logo-link" href="#inicio" aria-label="TRAMA — início" onClick={closeMenu}>
-          <img src="/images/trama-logo.png" alt="TRAMA — Tecendo relações no mercado do Agreste" />
+          <BrandLogo />
         </a>
         <button
           className="mobile-toggle site-mobile-toggle"

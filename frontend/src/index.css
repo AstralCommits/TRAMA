@@ -685,3 +685,22 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Logo: o "T" bordado com o nome ao lado */
+.brand-lockup { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-width: 0; }
+.site-logo-link .brand-lockup img, .footer-logo .brand-lockup img, .workspace-logo .brand-lockup img { flex: 0 0 auto; width: auto; height: 78%; max-height: 66px; object-fit: contain; mix-blend-mode: normal; }
+.brand-lockup-text { display: flex; flex-direction: column; min-width: 0; line-height: 1; }
+.brand-lockup-name { font-family: 'Bitter', Georgia, serif; font-size: 26px; font-weight: 800; letter-spacing: 3px; color: var(--ink); }
+.brand-lockup-tagline { margin-top: 6px; font-size: 7.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; color: #7c6c56; }
+.workspace-logo .brand-lockup { justify-content: center; }
+.footer-logo .brand-lockup { gap: 8px; }
+.footer-logo .brand-lockup-name { font-size: 20px; letter-spacing: 2px; }
+@media (max-width: 760px) {
+  .site-logo-link .brand-lockup { gap: 7px; }
+  .site-logo-link .brand-lockup-name { font-size: 20px; letter-spacing: 2px; }
+  .site-logo-link .brand-lockup-tagline { display: none; }
+}
+.workspace-logo .brand-lockup img { height: 92%; }
+.footer-logo .brand-lockup img { max-height: 52px; }
+.site-logo-link { width: auto; }
+.site-logo-link .brand-lockup { width: auto; }

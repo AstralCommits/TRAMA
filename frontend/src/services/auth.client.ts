@@ -69,7 +69,16 @@ async function hashPassword(password: string, salt: Uint8Array): Promise<string>
 }
 
 function createId(): string {
-  return window.crypto?.randomUUID?.() ?? `trama-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  if (!window.crypto?.getRandomValues) {
+    throw new Error('Seu navegador não oferece criptografia segura. Abra o TRAMA em http://localhost:3000 ou em HTTPS.');
+  }
+
+  const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'));
+  return `${hex.slice(0, 4).join('')}-${hex.slice(4, 6).join('')}-${hex.slice(6, 8).join('')}-${hex.slice(8, 10).join('')}-${hex.slice(10, 16).join('')}`;
 }
 
 export function saveSession(user: TramaUser) {
