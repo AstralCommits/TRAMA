@@ -9,6 +9,7 @@ import { DashboardIndicators, TrendAnalysis } from '@/components/dashboard/dashb
 import { OverviewDashboard } from '@/components/dashboard/overview-dashboard';
 import { BrandLogo } from '@/components/brand-logo';
 import { CactusArt, SertaoBand } from '@/components/sertao-art';
+import { FlowerSvg } from '@/components/home-art';
 import { usePersistentState } from '@/hooks/use-persistent-state';
 import { useApiData } from '@/hooks/use-api-data';
 import { isApiUser, type TramaUser } from '@/services/auth.client';
@@ -147,6 +148,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
         })}
       </nav>
       <div className="sidebar-mission" aria-hidden="true">
+        <FlowerSvg className="sidebar-mission-flower" />
         <CactusArt className="sidebar-mission-art" />
         <p>Valorizando o Agreste Pernambucano através da tecnologia.</p>
       </div>
@@ -156,6 +158,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
     <div className="workspace-main">
       <header className="workspace-header">
         <SertaoBand className="workspace-header-art" />
+        <FlowerSvg className="workspace-header-flower" />
         <div className="workspace-header-company">
           <button className="mobile-toggle" aria-label="Abrir módulos" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu /></button>
           <span className="workspace-company-icon"><Scissors size={17} /></span>

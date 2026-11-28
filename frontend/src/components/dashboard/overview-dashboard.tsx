@@ -31,15 +31,15 @@ type Props = {
   onNavigate: (module: string) => void;
 };
 
-const ORANGE = '#c8642c';
-const OLIVE = '#7d8a4c';
+const ORANGE = '#c2502a';
+const OLIVE = '#4f7a2c';
 const SHARE_COLORS = [ORANGE, '#e39a5f', OLIVE, '#e2c29c'];
 
 const chartConfig = {
   revenue: { label: 'Faturamento', color: ORANGE },
 } satisfies ChartConfig;
 
-const cardClass = 'rounded-2xl border border-[#f0dcc6] bg-[#fffaf4] shadow-[0_6px_18px_rgba(200,100,44,0.06)]';
+const cardClass = 'rounded-2xl border border-[#f0dcc6] bg-[#fffaf4] shadow-[0_6px_18px_rgba(194,80,42,0.06)]';
 const titleClass = "m-0 flex items-center gap-2 font-['Source_Sans_3',sans-serif] text-[15px] font-bold text-[#4a3426]";
 
 function Sparkline({ data, color }: { data: number[]; color: string }) {
@@ -67,7 +67,7 @@ function Delta({ value, suffix }: { value: number | null; suffix?: string }) {
   const up = value >= 0;
   const Icon = up ? ArrowUp : ArrowDown;
   return (
-    <span className={cn('inline-flex items-center gap-0.5 text-[12px] font-bold', up ? 'text-[#6f7d3c]' : 'text-[#b3402a]')}>
+    <span className={cn('inline-flex items-center gap-0.5 text-[12px] font-bold', up ? 'text-[#3f6b22]' : 'text-[#b3402a]')}>
       <Icon className="h-3 w-3" strokeWidth={2.4} /> {formatPercent(value)}{suffix && <span className="font-medium text-[#9a826b]">&nbsp;{suffix}</span>}
     </span>
   );
@@ -182,10 +182,10 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
               {months.map((value) => <option key={value} value={value}>{longMonthLabel(value)}</option>)}
             </select>
           )}
-          <Button className="h-10 rounded-full border-[#c8642c] bg-[#c8642c] px-4 text-[13px] font-bold text-white hover:bg-[#a94f20]" onClick={() => onNavigate(saleModule)}>
+          <Button className="h-10 rounded-full border-[#c2502a] bg-[#c2502a] px-4 text-[13px] font-bold text-white hover:bg-[#9a3b1c]" onClick={() => onNavigate(saleModule)}>
             <Plus /> Cadastrar venda
           </Button>
-          <Button variant="outline" className="h-10 rounded-full border-[#ecd3b9] bg-[#fffaf4] px-4 text-[13px] font-bold text-[#a94f20] hover:bg-[#f8e1cc]" onClick={() => onNavigate('Análise de Tendências')}>
+          <Button variant="outline" className="h-10 rounded-full border-[#ecd3b9] bg-[#fffaf4] px-4 text-[13px] font-bold text-[#9a3b1c] hover:bg-[#f8e1cc]" onClick={() => onNavigate('Análise de Tendências')}>
             <TrendingUp /> Ver tendências
           </Button>
         </div>
@@ -194,12 +194,12 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
       {!hasSales ? (
         <Empty className={cn(cardClass, 'border-solid')}>
           <EmptyHeader>
-            <EmptyMedia variant="icon" className="bg-[#f8e1cc] text-[#c8642c]"><Receipt /></EmptyMedia>
+            <EmptyMedia variant="icon" className="bg-[#f8e1cc] text-[#c2502a]"><Receipt /></EmptyMedia>
             <EmptyTitle>Ainda não há vendas para resumir</EmptyTitle>
             <EmptyDescription>Cadastre a primeira venda e o faturamento, as peças e as categorias do mês aparecem aqui.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button className="h-10 rounded-full border-[#c8642c] bg-[#c8642c] px-4 text-[13px] font-bold text-white hover:bg-[#a94f20]" onClick={() => onNavigate(saleModule)}><Plus /> Cadastrar venda</Button>
+            <Button className="h-10 rounded-full border-[#c2502a] bg-[#c2502a] px-4 text-[13px] font-bold text-white hover:bg-[#9a3b1c]" onClick={() => onNavigate(saleModule)}><Plus /> Cadastrar venda</Button>
           </EmptyContent>
         </Empty>
       ) : (
@@ -244,7 +244,7 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             <Card className={cn(cardClass, 'p-5')}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className={titleClass}><ChartLine className="h-4 w-4 text-[#c8642c]" /> Evolução do faturamento</h3>
+                <h3 className={titleClass}><ChartLine className="h-4 w-4 text-[#c2502a]" /> Evolução do faturamento</h3>
                 <span className="rounded-full border border-[#ecd3b9] bg-[#fdf1e4] px-3 py-1 text-[11px] font-semibold text-[#8a6f5a]">Últimos 6 meses</span>
               </div>
               {chartHasData ? (
@@ -277,7 +277,7 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
             </Card>
 
             <Card className={cn(cardClass, 'p-5')}>
-              <h3 className={titleClass}><ChartPie className="h-4 w-4 text-[#c8642c]" /> Vendas por categoria</h3>
+              <h3 className={titleClass}><ChartPie className="h-4 w-4 text-[#c2502a]" /> Vendas por categoria</h3>
               <p className="m-0 mt-0.5 text-[12px] text-[#8a6f5a]">Participação no faturamento de {longMonthLabel(month)}.</p>
               {leadShare ? (
                 <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row lg:flex-col xl:flex-row">
@@ -322,8 +322,8 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             <Card className={cn(cardClass, 'p-5')}>
               <div className="flex items-center justify-between gap-2">
-                <h3 className={titleClass}><Receipt className="h-4 w-4 text-[#c8642c]" /> Últimas vendas</h3>
-                <Button variant="link" className="h-auto gap-1 border-0 bg-transparent p-0 text-[12px] font-bold text-[#c8642c] hover:bg-transparent" onClick={() => onNavigate('Dados de Vendas')}>
+                <h3 className={titleClass}><Receipt className="h-4 w-4 text-[#c2502a]" /> Últimas vendas</h3>
+                <Button variant="link" className="h-auto gap-1 border-0 bg-transparent p-0 text-[12px] font-bold text-[#c2502a] hover:bg-transparent" onClick={() => onNavigate('Dados de Vendas')}>
                   Ver todas <ArrowRight className="!size-3.5" />
                 </Button>
               </div>
@@ -333,7 +333,7 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
                 <ul className="m-0 mt-2 list-none divide-y divide-[#f3e4d3] p-0">
                   {summary.recent.map((sale) => (
                     <li key={sale.id} className="flex items-center gap-3 py-2.5">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f8e1cc] text-[#c8642c]">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f8e1cc] text-[#c2502a]">
                         <Shirt className="h-[18px] w-[18px]" strokeWidth={1.8} />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -350,7 +350,7 @@ export function OverviewDashboard({ sales, userName, company, apiMode, updatedAt
             <Card className={cn(cardClass, 'relative overflow-hidden bg-[#fdf0e1] p-5')}>
               <h3 className={titleClass}><Lightbulb className="h-4 w-4 text-[#d9922f]" /> Insights da TRAMA</h3>
               <p className="relative z-[1] m-0 mt-3 max-w-[78%] text-[13px] leading-relaxed text-[#6d5443]">{insight}</p>
-              <Button variant="outline" className="relative z-[1] mt-4 h-9 rounded-full border-[#c8642c] bg-transparent px-4 text-[12px] font-bold text-[#a94f20] hover:bg-[#f8e1cc]" onClick={() => onNavigate('Análise de Tendências')}>
+              <Button variant="outline" className="relative z-[1] mt-4 h-9 rounded-full border-[#c2502a] bg-transparent px-4 text-[12px] font-bold text-[#9a3b1c] hover:bg-[#f8e1cc]" onClick={() => onNavigate('Análise de Tendências')}>
                 Ver tendências <ArrowRight />
               </Button>
               <CactusArt className="pointer-events-none absolute -bottom-1 right-3 h-28 w-24 opacity-90" />
