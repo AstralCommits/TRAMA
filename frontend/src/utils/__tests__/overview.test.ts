@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Sale } from '@/data/demo';
-import { applyIndicadores, availableMonths, buildOverview, formatAxisValue, formatPercent, shiftMonth, shortMonthLabel } from '@/utils/overview';
+import { applyIndicadores, availableMonths, buildOverview, formatAxisValue, formatPercent, shareByCategory, shiftMonth, shortMonthLabel } from '@/utils/overview';
 
 const sale = (id: number, date: string, category: string, quantity: number, revenue: number): Sale => ({
   id, product: `Lançamento ${id}`, category, quantity, price: revenue / quantity, revenue, date,
@@ -22,6 +22,22 @@ describe('resumo da visão geral', () => {
     expect(resumo.previousRevenue).toBe(12000);
     expect(resumo.revenueChange).toBeCloseTo(15.83, 1);
     expect(resumo.pieces).toBe(210);
+    expect(resumo.piecesChange).toBe(40);
+  });
+
+  it('divide o faturamento do mês por categoria', () => {
+    const resumo = buildOverview(vendas, '2026-11');
+    expect(resumo.categoryShare.map((item) => item.category)).toEqual(['Jeans', 'Malha', 'Moda praia']);
+    expect(resumo.categoryShare[0].share).toBeCloseTo(64.75, 1);
+  });
+
+  it('junta o que passa das três maiores categorias em Outras', () => {
+    const fatias = shareByCategory([
+      { category: 'A', revenue: 50 }, { category: 'B', revenue: 30 }, { category: 'C', revenue: 10 },
+      { category: 'D', revenue: 6 }, { category: 'E', revenue: 4 }, { category: 'F', revenue: 0 },
+    ]);
+    expect(fatias.map((item) => [item.category, item.share])).toEqual([['A', 50], ['B', 30], ['C', 10], ['Outras', 10]]);
+    expect(shareByCategory([])).toEqual([]);
   });
 
   it('aponta a categoria que mais vendeu peças e a que mais cresceu', () => {
@@ -60,6 +76,7 @@ describe('resumo da visão geral', () => {
     expect(resumo.revenue).toBe(20000);
     expect(resumo.revenueChange).toBe(25);
     expect(resumo.pieces).toBe(300);
+    expect(resumo.categoryShare.map((item) => item.category)).toEqual(['Jeans', 'Malha']);
     expect(resumo.topCategory).toEqual({ category: 'Malha', pieces: 200 });
     expect(resumo.fastestGrowth).toEqual({ category: 'Malha', change: 100 });
   });

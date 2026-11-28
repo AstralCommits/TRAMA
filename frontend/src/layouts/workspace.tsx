@@ -8,6 +8,8 @@ import { Inventory } from '@/pages/inventory';
 import { DashboardIndicators, TrendAnalysis } from '@/components/dashboard/dashboard-indicators';
 import { OverviewDashboard } from '@/components/dashboard/overview-dashboard';
 import { BrandLogo } from '@/components/brand-logo';
+import { CactusArt, SertaoBand } from '@/components/sertao-art';
+import { FlowerSvg } from '@/components/home-art';
 import { usePersistentState } from '@/hooks/use-persistent-state';
 import { useApiData } from '@/hooks/use-api-data';
 import { isApiUser, type TramaUser } from '@/services/auth.client';
@@ -66,6 +68,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  const [updated, setUpdated] = useState('');
   const [filters, setFilters] = useState<Filters>({
     period: user.isDemo ? 'Outubro de 2026' : currentPeriodLabel(),
     category: 'Todas',
@@ -102,10 +105,12 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
     const withCity = rows.map((row) => ({ ...row, city: row.city || user.city }));
     setSales((existing) => [...existing, ...withCity]);
     setNotice(`${rows.length} venda(s) salva(s). Os indicadores foram atualizados.`);
+    setUpdated(new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()));
   };
   const removeSale = (id: number) => {
     setSales((existing) => existing.filter((sale) => sale.id !== id));
     setNotice('Venda excluída e alteração salva.');
+    setUpdated(new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()));
   };
 
   const activeDescription: Record<string, string> = {
@@ -142,11 +147,18 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
           </div>;
         })}
       </nav>
+      <div className="sidebar-mission" aria-hidden="true">
+        <FlowerSvg className="sidebar-mission-flower" />
+        <CactusArt className="sidebar-mission-art" />
+        <p>Valorizando o Agreste Pernambucano através da tecnologia.</p>
+      </div>
       <button className="sidebar-exit" onClick={exit}><ArrowLeft size={15} /> Sair da conta</button>
     </aside>
 
     <div className="workspace-main">
       <header className="workspace-header">
+        <SertaoBand className="workspace-header-art" />
+        <FlowerSvg className="workspace-header-flower" />
         <div className="workspace-header-company">
           <button className="mobile-toggle" aria-label="Abrir módulos" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu /></button>
           <span className="workspace-company-icon"><Scissors size={17} /></span>
@@ -175,8 +187,8 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
       </header>
 
       <div className="dashboard-body">
+        <div className="eyebrow"><LayoutDashboard size={14} /> GESTÃO COM OS PÉS NO CHÃO</div>
         {mode !== 'Visão Geral' && <>
-          <div className="eyebrow"><LayoutDashboard size={14} /> GESTÃO COM OS PÉS NO CHÃO</div>
           <div className="page-heading"><div><h1>{mode}</h1><p>{activeDescription[mode] || 'Organize as informações e acompanhe a rotina da sua empresa.'}</p></div><span className="date-label">{currentPeriodLabel().toLocaleUpperCase('pt-BR')}</span></div>
         </>}
 
@@ -198,8 +210,27 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
               company={user.company}
               apiMode={apiMode}
               saleModule={apiMode ? 'Lançamento de Vendas' : 'Dados de Vendas'}
+              updatedAt={apiMode ? api.updatedAt : ''}
               onNavigate={(next) => { setMode(next); setNotice(''); }}
             />
+          )}
+
+          {mode === 'Visão Geral' && (
+            <section className="overview-classic" aria-labelledby="overview-classic-title">
+              <div className="panel-title overview-classic-heading">
+                <div>
+                  <span className="eyebrow">ANÁLISE DETALHADA</span>
+                  <h3 id="overview-classic-title">Período, categoria e produto</h3>
+                </div>
+              </div>
+              <div className="filters filter-panel">
+                <label>Período<select value={filters.period} onChange={(e) => setFilters({ ...filters, period: e.target.value })}>{availablePeriods.map((value) => <option key={value}>{value}</option>)}</select></label>
+                <label>Categoria<select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{['Todas', ...Array.from(new Set(sales.map((sale) => sale.category)))].map((value) => <option key={value}>{value}</option>)}</select></label>
+                {!apiMode && <label>Produto<select value={filters.product} onChange={(e) => setFilters({ ...filters, product: e.target.value })}>{['Todos', ...Array.from(new Set([...products.map((p) => p.name), ...sales.map((sale) => sale.product)]))].map((value) => <option key={value}>{value}</option>)}</select></label>}
+                <span className="updated">Última atualização<br /><b>{apiMode ? api.updatedAt || '—' : updated || 'Dados salvos localmente'}</b></span>
+              </div>
+              <Analytics current={current} previous={previous} mode={mode} filters={filters} apiMode={apiMode} />
+            </section>
           )}
 
           {mode === 'Dashboard de Indicadores' && <DashboardIndicators sales={sales} defaultCity={user.city} useApi={apiMode} />}
@@ -233,6 +264,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
             />
           )}
         </>}
+        <SertaoBand className="dashboard-foot-art" />
         <div className="dashboard-foot"><span>TRAMA · Feita para quem faz.</span><span>{user.isDemo ? 'Dados de demonstração, editáveis neste navegador.' : apiMode ? 'Dados do banco TRAMA, pela API.' : 'Dados desta conta salvos neste navegador.'}</span></div>
       </div>
     </div>
