@@ -763,3 +763,6 @@
 .workspace .trama-bar-track.previous i { background: #b7c08d; }
 .workspace .trama-chart-legend i { background: var(--s-orange); }
 .workspace .trama-chart-legend i.previous-dot { background: #b7c08d; }
+.overview-classic { margin-top: 34px; }
+.overview-classic-heading { margin-bottom: 14px; }
+.overview-classic-heading h3 { margin: 6px 0 0; font-size: 20px; }
