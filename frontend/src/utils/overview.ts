@@ -5,6 +5,7 @@ const SHORT_MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 's
 const LONG_MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export type SeriesPoint = { month: string; label: string; revenue: number; pieces: number };
+export type CategoryShare = { category: string; revenue: number; share: number };
 
 export type OverviewSummary = {
   month: string;
@@ -12,6 +13,8 @@ export type OverviewSummary = {
   previousRevenue: number;
   revenueChange: number | null;
   pieces: number;
+  piecesChange: number | null;
+  categoryShare: CategoryShare[];
   topCategory: { category: string; pieces: number } | null;
   fastestGrowth: { category: string; change: number } | null;
   series: SeriesPoint[];
@@ -67,6 +70,17 @@ function byCategory(rows: Sale[]) {
   return groups;
 }
 
+/** Participação de cada categoria no faturamento: as três maiores e o resto somado em "Outras". */
+export function shareByCategory(items: { category: string; revenue: number }[], keep = 3): CategoryShare[] {
+  const positive = items.filter((item) => item.revenue > 0).sort((a, b) => b.revenue - a.revenue || a.category.localeCompare(b.category));
+  const total = positive.reduce((sum, item) => sum + item.revenue, 0);
+  if (!total) return [];
+  const head = positive.slice(0, keep);
+  const rest = positive.slice(keep).reduce((sum, item) => sum + item.revenue, 0);
+  const rows = rest > 0 ? [...head, { category: 'Outras', revenue: rest }] : head;
+  return rows.map((item) => ({ ...item, share: (item.revenue / total) * 100 }));
+}
+
 function pickTopCategory(items: { category: string; pieces: number }[]) {
   const best = [...items].filter((item) => item.pieces > 0).sort((a, b) => b.pieces - a.pieces || a.category.localeCompare(b.category))[0];
   return best ?? null;
@@ -87,6 +101,7 @@ export function buildOverview(sales: Sale[], month: string, recentLimit = 5): Ov
   const revenue = current.reduce((sum, sale) => sum + revenueOf(sale), 0);
   const previousRevenue = previous.reduce((sum, sale) => sum + revenueOf(sale), 0);
   const pieces = current.reduce((sum, sale) => sum + sale.quantity, 0);
+  const previousPieces = previous.reduce((sum, sale) => sum + sale.quantity, 0);
 
   const currentGroups = byCategory(current);
   const previousGroups = byCategory(previous);
@@ -118,6 +133,8 @@ export function buildOverview(sales: Sale[], month: string, recentLimit = 5): Ov
     previousRevenue,
     revenueChange: percentChange(revenue, previousRevenue),
     pieces,
+    piecesChange: percentChange(pieces, previousPieces),
+    categoryShare: shareByCategory([...currentGroups].map(([category, group]) => ({ category, revenue: group.revenue }))),
     topCategory,
     fastestGrowth,
     series,
@@ -135,6 +152,10 @@ export function applyIndicadores(summary: OverviewSummary, data: IndicadoresResp
     previousRevenue,
     revenueChange: percentChange(data.faturamentoTotal, previousRevenue),
     pieces: data.pecasVendidas,
+    piecesChange: typeof data.pecasVendidasAnterior === 'number'
+      ? percentChange(data.pecasVendidas, data.pecasVendidasAnterior)
+      : summary.piecesChange,
+    categoryShare: shareByCategory(categorias.map((item) => ({ category: item.categoria, revenue: item.faturamento }))),
     topCategory: pickTopCategory(categorias.map((item) => ({ category: item.categoria, pieces: item.pecasVendidas ?? 0 }))),
     fastestGrowth: pickFastestGrowth(categorias.map((item) => ({
       category: item.categoria,

@@ -704,3 +704,62 @@
 .footer-logo .brand-lockup img { max-height: 52px; }
 .site-logo-link { width: auto; }
 .site-logo-link .brand-lockup { width: auto; }
+
+/* ===== Visual sertão do painel (paleta quente, faixa de serras e cactos) ===== */
+.workspace { --s-bg: #fbf3e9; --s-card: #fffaf4; --s-line: #f0dcc6; --s-orange: #c8642c; --s-orange-dark: #a94f20; --s-orange-soft: #f8e1cc; --s-olive: #7d8a4c; --s-ink: #4a3426; --s-muted: #8a6f5a; background: var(--s-bg); }
+.workspace .workspace-main { background: var(--s-bg); }
+
+/* Barra lateral */
+.workspace .sidebar { background: #fff8ef; border-right: 1px solid var(--s-line); box-shadow: 4px 0 22px rgba(200, 100, 44, .06); }
+.workspace .workspace-logo:hover, .workspace .workspace-logo:focus-visible { background: #fbecdc; border-radius: 14px; }
+.workspace .sidebar > .workspace-label { border-bottom-color: var(--s-line); color: var(--s-muted); }
+.workspace .sidebar nav .workspace-label { color: #b39377; }
+.workspace .sidebar nav button { border-radius: 999px; color: #6d5443; font-weight: 600; }
+.workspace .sidebar nav button:hover { background: #fbecdc; color: var(--s-orange-dark); }
+.workspace .sidebar nav button.active { border-color: transparent; background: var(--s-orange-soft); color: var(--s-orange-dark); box-shadow: none; font-weight: 700; }
+.workspace .nav-icon { background: transparent; color: #a9876b; border-radius: 999px; }
+.workspace .sidebar nav button.active .nav-icon { background: transparent; color: var(--s-orange); }
+.sidebar-mission { flex: 0 0 auto; margin: 10px 4px 4px; padding: 12px 14px 14px; border-radius: 16px; background: linear-gradient(180deg, #fdf0e1, #fbe6cf); text-align: center; }
+.sidebar-mission-art { display: block; width: 46px; height: 56px; margin: 0 auto 4px; }
+.sidebar-mission p { margin: 0; color: #6d5443; font-size: 11.5px; line-height: 1.45; }
+.workspace .sidebar-exit { border-top-color: var(--s-line); color: var(--s-muted); }
+.workspace .sidebar-exit:hover { background: #fbecdc; color: var(--s-orange-dark); }
+@media (max-height: 780px) { .sidebar-mission { display: none; } }
+
+/* Cabeçalho com a faixa do sertão */
+.workspace .workspace-header { overflow: hidden; background: linear-gradient(180deg, #fffaf4 0%, #fdf1e3 100%); border-bottom: 1px solid var(--s-line); box-shadow: 0 4px 16px rgba(200, 100, 44, .06); }
+.workspace-header-art { position: absolute; inset: auto 0 0 auto; width: min(760px, 70%); height: 100%; pointer-events: none; opacity: .9; }
+.workspace .workspace-header > :not(.workspace-header-art) { position: relative; z-index: 1; }
+.workspace .workspace-company-icon { border-color: var(--s-line); background: var(--s-orange-soft); color: var(--s-orange); }
+.workspace .workspace-company-name { color: var(--s-ink); }
+.workspace .badge { border-color: #ecd3b9; background: #fdf1e4; color: var(--s-orange-dark); border-radius: 999px; padding: 5px 10px; }
+.workspace .profile-trigger { border-radius: 999px; background: rgba(255, 250, 244, .85); }
+.workspace .profile-trigger:hover, .workspace .profile-trigger[aria-expanded="true"] { background: #fdf1e4; border-color: var(--s-line); }
+.workspace .profile-trigger .avatar { background: var(--s-orange); color: #fff; border-color: #f6d3b5; }
+
+/* Conteúdo e telas existentes */
+.workspace .dashboard-body > .eyebrow { color: var(--s-orange); }
+.workspace .page-heading h1 { color: #3f2a1d; }
+.workspace .page-heading p { color: #7a5f4b; }
+.workspace .date-label { border-color: #ecd3b9; background: #fdf1e4; color: var(--s-orange-dark); border-radius: 999px; }
+.workspace .demo-notice { border: 1px solid #f0d6bb; border-left: 4px solid var(--s-orange); border-radius: 14px; background: #fdf0e1; color: #7a5f4b; }
+.workspace .filter-panel, .workspace .panel, .workspace .metrics article, .workspace .table-wrap, .workspace .trama-filter-panel { border-color: var(--s-line); border-radius: 16px; background: var(--s-card); box-shadow: 0 6px 18px rgba(200, 100, 44, .06); }
+.workspace .metrics article:first-child { border-top: 1px solid var(--s-line); }
+.workspace .metrics strong { color: #3f2a1d; }
+.workspace .metrics small { color: var(--s-olive); }
+.workspace .trama-kpis article > span svg, .workspace .trama-filter-heading { color: var(--s-orange); }
+.workspace .bar-track { background: #f6e6d4; border-radius: 999px; }
+.workspace .bar-track i { background: var(--s-orange); border-radius: 999px; }
+.workspace .previous i { background: #b7c08d; }
+.workspace .olive { background: var(--s-olive); border-color: var(--s-olive); }
+.workspace th { background: #fbecdc; color: #8a5a3c; }
+.workspace td { border-top-color: #f3e4d3; }
+.workspace .dashboard-body input, .workspace .dashboard-body select, .workspace .dashboard-body textarea { border-color: #ecd3b9; border-radius: 10px; background: #fffdf9; }
+.workspace .notice { border-left-color: var(--s-olive); border-radius: 12px; }
+.dashboard-foot-art { display: block; width: 100%; height: 72px; margin-top: 28px; }
+.workspace .dashboard-foot { border-top-color: var(--s-line); color: var(--s-muted); }
+.workspace .trama-bar-track { background: #f6e6d4; border-radius: 999px; }
+.workspace .trama-bar-track i { background: var(--s-orange); border-radius: 999px; }
+.workspace .trama-bar-track.previous i { background: #b7c08d; }
+.workspace .trama-chart-legend i { background: var(--s-orange); }
+.workspace .trama-chart-legend i.previous-dot { background: #b7c08d; }

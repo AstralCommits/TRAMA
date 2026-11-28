@@ -8,6 +8,7 @@ import { Inventory } from '@/pages/inventory';
 import { DashboardIndicators, TrendAnalysis } from '@/components/dashboard/dashboard-indicators';
 import { OverviewDashboard } from '@/components/dashboard/overview-dashboard';
 import { BrandLogo } from '@/components/brand-logo';
+import { CactusArt, SertaoBand } from '@/components/sertao-art';
 import { usePersistentState } from '@/hooks/use-persistent-state';
 import { useApiData } from '@/hooks/use-api-data';
 import { isApiUser, type TramaUser } from '@/services/auth.client';
@@ -142,11 +143,16 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
           </div>;
         })}
       </nav>
+      <div className="sidebar-mission" aria-hidden="true">
+        <CactusArt className="sidebar-mission-art" />
+        <p>Valorizando o Agreste Pernambucano através da tecnologia.</p>
+      </div>
       <button className="sidebar-exit" onClick={exit}><ArrowLeft size={15} /> Sair da conta</button>
     </aside>
 
     <div className="workspace-main">
       <header className="workspace-header">
+        <SertaoBand className="workspace-header-art" />
         <div className="workspace-header-company">
           <button className="mobile-toggle" aria-label="Abrir módulos" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu /></button>
           <span className="workspace-company-icon"><Scissors size={17} /></span>
@@ -198,6 +204,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
               company={user.company}
               apiMode={apiMode}
               saleModule={apiMode ? 'Lançamento de Vendas' : 'Dados de Vendas'}
+              updatedAt={apiMode ? api.updatedAt : ''}
               onNavigate={(next) => { setMode(next); setNotice(''); }}
             />
           )}
@@ -233,6 +240,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
             />
           )}
         </>}
+        <SertaoBand className="dashboard-foot-art" />
         <div className="dashboard-foot"><span>TRAMA · Feita para quem faz.</span><span>{user.isDemo ? 'Dados de demonstração, editáveis neste navegador.' : apiMode ? 'Dados do banco TRAMA, pela API.' : 'Dados desta conta salvos neste navegador.'}</span></div>
       </div>
     </div>
