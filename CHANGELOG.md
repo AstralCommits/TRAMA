@@ -4,6 +4,8 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 
 ## [Não lançado]
 
+## [1.0.0] - 2026-11-28
+
 ### Segurança
 
 - O login fica bloqueado por 15 minutos depois de 5 senhas erradas seguidas para o mesmo e-mail (`429` com `Retry-After`).
