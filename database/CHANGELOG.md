@@ -45,7 +45,13 @@ Primeira versão homologada do banco de dados (Code Freeze, RELEASE-DB-01).
 - As atualizações manuais `database/migrations/` (v0.4.0 a v0.5.1), substituídas pelo Flyway.
 
 ### Fora do escopo
-- **DB-01 e DB-03:** pedidos corporativos e catálogo de artesanato. O TRAMA é um painel de inteligência de dados para as confecções do Polo Têxtil do Agreste, e não um marketplace.
+O TRAMA é um painel de inteligência de dados para as confecções do Polo Têxtil do Agreste, e não um marketplace: não tem pedidos, produtos, artesãos nem taxa de plataforma. Os dados são lançamentos mensais agregados por confecção, categoria e mês. Ficaram de fora:
+- **DB-01 e DB-03:** pedidos corporativos e catálogo de artesanato.
+- **DB-02 (#12):** avaliação do artesão, com nota e depoimento do cliente por pedido.
+- **DB-05 (#65):** histórico de preços de produto, com trigger de auditoria.
+- **DB-06 (#66):** fechamento mensal de comissões, com repasse ao artesão e taxa de 10% da plataforma.
+
+As versões das DB-02, DB-05 e DB-06 feitas no antigo repositório de Banco de Dados continuam guardadas na branch `banco-de-dados/main`.
 
 ## [0.3.1] - 2026-10-27
 

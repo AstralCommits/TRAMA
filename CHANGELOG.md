@@ -73,3 +73,7 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 
 - Cópias antigas das entregas do front (`Front-end/pacotes/`) e a pasta `Novas-Funcionalidades/`, que já estavam no código atual. Como recuperar: [docs/frontend/pacotes-de-entrega.md](docs/frontend/pacotes-de-entrega.md).
 - `concurrently` e `knip`, que só existiam no `package.json` do workspace.
+
+### Fora do escopo
+
+- **DB-01, DB-02, DB-03, DB-05 e DB-06:** pedidos corporativos, avaliação de artesão, catálogo de artesanato, histórico de preços de produto e fechamento de comissões. O TRAMA é um painel de dados das confecções do Polo Têxtil do Agreste, e não um marketplace. Detalhes em [`database/CHANGELOG.md`](database/CHANGELOG.md).
