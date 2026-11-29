@@ -6,6 +6,10 @@ import { Sales } from '@/pages/sales';
 import { Operations } from '@/pages/operations';
 import { Inventory } from '@/pages/inventory';
 import { DashboardIndicators, TrendAnalysis } from '@/components/dashboard/dashboard-indicators';
+import { OverviewDashboard } from '@/components/dashboard/overview-dashboard';
+import { BrandLogo } from '@/components/brand-logo';
+import { CactusArt, SertaoBand } from '@/components/sertao-art';
+import { FlowerSvg } from '@/components/home-art';
 import { usePersistentState } from '@/hooks/use-persistent-state';
 import { useApiData } from '@/hooks/use-api-data';
 import { isApiUser, type TramaUser } from '@/services/auth.client';
@@ -127,7 +131,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
   return <div className="workspace">
     <aside className={menu ? 'sidebar open' : 'sidebar'}>
       <button className="workspace-logo" type="button" onClick={() => { setMode('Visão Geral'); setMenu(false); }} aria-label="Abrir visão geral da TRAMA">
-        <img src="/images/trama-logo.png" alt="TRAMA — Tecendo relações no mercado do Agreste" />
+        <BrandLogo />
       </button>
       <span className="workspace-label">{user.company.toLocaleUpperCase('pt-BR')}</span>
       <nav aria-label="Módulos da plataforma">
@@ -143,11 +147,18 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
           </div>;
         })}
       </nav>
+      <div className="sidebar-mission" aria-hidden="true">
+        <FlowerSvg className="sidebar-mission-flower" />
+        <CactusArt className="sidebar-mission-art" />
+        <p>Valorizando o Agreste Pernambucano através da tecnologia.</p>
+      </div>
       <button className="sidebar-exit" onClick={exit}><ArrowLeft size={15} /> Sair da conta</button>
     </aside>
 
     <div className="workspace-main">
       <header className="workspace-header">
+        <SertaoBand className="workspace-header-art" />
+        <FlowerSvg className="workspace-header-flower" />
         <div className="workspace-header-company">
           <button className="mobile-toggle" aria-label="Abrir módulos" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu /></button>
           <span className="workspace-company-icon"><Scissors size={17} /></span>
@@ -177,7 +188,9 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
 
       <div className="dashboard-body">
         <div className="eyebrow"><LayoutDashboard size={14} /> GESTÃO COM OS PÉS NO CHÃO</div>
-        <div className="page-heading"><div><h1>{mode === 'Visão Geral' ? `Olá, ${user.name.split(' ')[0]}.` : mode}</h1><p>{activeDescription[mode] || 'Organize as informações e acompanhe a rotina da sua empresa.'}</p></div><span className="date-label">{currentPeriodLabel().toLocaleUpperCase('pt-BR')}</span></div>
+        {mode !== 'Visão Geral' && <>
+          <div className="page-heading"><div><h1>{mode}</h1><p>{activeDescription[mode] || 'Organize as informações e acompanhe a rotina da sua empresa.'}</p></div><span className="date-label">{currentPeriodLabel().toLocaleUpperCase('pt-BR')}</span></div>
+        </>}
 
         <div className={user.isDemo ? 'demo-notice' : 'demo-notice account-notice'}>
           {user.isDemo
@@ -190,15 +203,35 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
         {!salesReady ? <section className="panel">Carregando os dados salvos desta conta…</section> : <>
           {notice && <p role="status" className="notice">{notice}</p>}
           {apiMode && api.error && <p className="auth-error" role="alert">{api.error} <button type="button" className="text-button" onClick={() => void api.reload()}>Tentar de novo</button></p>}
-          {mode === 'Visão Geral' ? <>
-            <div className="filters filter-panel">
-              <label>Período<select value={filters.period} onChange={(e) => setFilters({ ...filters, period: e.target.value })}>{availablePeriods.map((value) => <option key={value}>{value}</option>)}</select></label>
-              <label>Categoria<select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{['Todas', ...Array.from(new Set(sales.map((sale) => sale.category)))].map((value) => <option key={value}>{value}</option>)}</select></label>
-              {!apiMode && <label>Produto<select value={filters.product} onChange={(e) => setFilters({ ...filters, product: e.target.value })}>{['Todos', ...Array.from(new Set([...products.map((p) => p.name), ...sales.map((sale) => sale.product)]))].map((value) => <option key={value}>{value}</option>)}</select></label>}
-              <span className="updated">Última atualização<br /><b>{apiMode ? api.updatedAt || '—' : updated || 'Dados salvos localmente'}</b></span>
-            </div>
-            <Analytics current={current} previous={previous} mode={mode} filters={filters} apiMode={apiMode} />
-          </> : null}
+          {mode === 'Visão Geral' && (
+            <OverviewDashboard
+              sales={sales}
+              userName={user.name}
+              company={user.company}
+              apiMode={apiMode}
+              saleModule={apiMode ? 'Lançamento de Vendas' : 'Dados de Vendas'}
+              updatedAt={apiMode ? api.updatedAt : ''}
+              onNavigate={(next) => { setMode(next); setNotice(''); }}
+            />
+          )}
+
+          {mode === 'Visão Geral' && (
+            <section className="overview-classic" aria-labelledby="overview-classic-title">
+              <div className="panel-title overview-classic-heading">
+                <div>
+                  <span className="eyebrow">ANÁLISE DETALHADA</span>
+                  <h3 id="overview-classic-title">Período, categoria e produto</h3>
+                </div>
+              </div>
+              <div className="filters filter-panel">
+                <label>Período<select value={filters.period} onChange={(e) => setFilters({ ...filters, period: e.target.value })}>{availablePeriods.map((value) => <option key={value}>{value}</option>)}</select></label>
+                <label>Categoria<select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{['Todas', ...Array.from(new Set(sales.map((sale) => sale.category)))].map((value) => <option key={value}>{value}</option>)}</select></label>
+                {!apiMode && <label>Produto<select value={filters.product} onChange={(e) => setFilters({ ...filters, product: e.target.value })}>{['Todos', ...Array.from(new Set([...products.map((p) => p.name), ...sales.map((sale) => sale.product)]))].map((value) => <option key={value}>{value}</option>)}</select></label>}
+                <span className="updated">Última atualização<br /><b>{apiMode ? api.updatedAt || '—' : updated || 'Dados salvos localmente'}</b></span>
+              </div>
+              <Analytics current={current} previous={previous} mode={mode} filters={filters} apiMode={apiMode} />
+            </section>
+          )}
 
           {mode === 'Dashboard de Indicadores' && <DashboardIndicators sales={sales} defaultCity={user.city} useApi={apiMode} />}
           {mode === 'Análise de Tendências' && <TrendAnalysis sales={sales} defaultCity={user.city} useApi={apiMode} />}
@@ -231,6 +264,7 @@ export function Workspace({ user, exit, onUserUpdated }: { user: TramaUser; exit
             />
           )}
         </>}
+        <SertaoBand className="dashboard-foot-art" />
         <div className="dashboard-foot"><span>TRAMA · Feita para quem faz.</span><span>{user.isDemo ? 'Dados de demonstração, editáveis neste navegador.' : apiMode ? 'Dados do banco TRAMA, pela API.' : 'Dados desta conta salvos neste navegador.'}</span></div>
       </div>
     </div>

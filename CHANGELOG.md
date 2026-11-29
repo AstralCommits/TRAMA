@@ -4,6 +4,8 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 
 ## [Não lançado]
 
+## [1.0.0] - 2026-11-28
+
 ### Segurança
 
 - O login fica bloqueado por 15 minutos depois de 5 senhas erradas seguidas para o mesmo e-mail (`429` com `Retry-After`).
@@ -28,6 +30,7 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 - Flyway passa a controlar a estrutura do MySQL: as migrações `V1` a `V7` em `backend/src/main/resources/db/migration` são a fonte oficial, aplicadas pela API nos perfis `dev` e `prod`.
 - `database/schema.sql` e `database/banco_completo.sql` passam a ser gerados a partir das migrações (`database/scripts/gerar_schema.py`), e o CI confere se estão em dia.
 - No desenvolvimento com Docker, os dados de exemplo e a demonstração são carregados pelo serviço `seed`, depois das migrações.
+- O `seed` não dá mais a carga como feita quando ela falha no meio: só é ignorado se terminou, e para com erro se o banco ficou com dados pela metade. O README passa a mostrar o comando certo para voltar ao estado inicial.
 - `MigracoesMySqlTest` aplica as migrações num MySQL 8 real (Testcontainers) e confere as entidades e os triggers.
 - Saíram `database/schema/`, as atualizações manuais `database/migrations/` (v0.4.0 a v0.5.1) e `backend/database/`, que repetiam a estrutura.
 
@@ -46,6 +49,8 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 ### Corrigido
 
 - Rota inexistente respondia 500; agora responde 404.
+- Na demonstração pública, a API via todo visitante com o IP do proxy, e o limite de 5 cadastros por hora valia para todos juntos. Agora `docker-compose.demo.yml` e `deploy/demo/windows/iniciar-api.cmd` ligam `forward-headers-strategy=framework`, como o perfil `prod`, e o limite passa a contar por visitante.
+- Requisição com `Content-Type` não aceito pelo endpoint (ex.: `text/plain` no login) respondia 500 e era registrada como erro inesperado; agora responde 415 com o cabeçalho `Accept` listando os tipos aceitos.
 - `procedures.sql` e `triggers.sql` não rodavam sozinhos no cliente `mysql` por causa de espaços nas linhas em branco antes do `DELIMITER`.
 - Os testes que ficavam no fim de `triggers.sql` e `auditoria.sql` foram para `database/tests/`, e os arquivos de `schema/` passaram a criar só estrutura.
 
