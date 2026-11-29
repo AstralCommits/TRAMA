@@ -51,7 +51,7 @@ O TRAMA é um painel de inteligência de dados para as confecções do Polo Têx
 - **DB-05 (#65):** histórico de preços de produto, com trigger de auditoria.
 - **DB-06 (#66):** fechamento mensal de comissões, com repasse ao artesão e taxa de 10% da plataforma.
 
-As versões das DB-02, DB-05 e DB-06 feitas no antigo repositório de Banco de Dados continua guardada na branch `banco-de-dados/main`.
+As versões das DB-02, DB-05 e DB-06 feitas no antigo repositório de Banco de Dados continuam guardadas na branch `banco-de-dados/main`.
 
 ## [0.3.1] - 2026-10-27
 
