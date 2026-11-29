@@ -727,7 +727,7 @@
 @media (max-height: 780px) { .sidebar-mission { display: none; } }
 
 /* Cabeçalho com a faixa do sertão */
-.workspace .workspace-header { overflow: hidden; background: linear-gradient(180deg, #fffaf4 0%, #fdf1e3 100%); border-bottom: 1px solid var(--s-line); box-shadow: 0 4px 16px rgba(200, 100, 44, .06); }
+.workspace .workspace-header { overflow: visible; background: linear-gradient(180deg, #fffaf4 0%, #fdf1e3 100%); border-bottom: 1px solid var(--s-line); box-shadow: 0 4px 16px rgba(200, 100, 44, .06); }
 .workspace-header-art { position: absolute; inset: auto 0 0 auto; width: min(760px, 70%); height: 100%; pointer-events: none; opacity: .9; }
 .workspace .workspace-header > :not(.workspace-header-art) { position: relative; z-index: 1; }
 .workspace .workspace-company-icon { border-color: var(--s-line); background: var(--s-orange-soft); color: var(--s-orange); }
