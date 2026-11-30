@@ -49,18 +49,18 @@ Projeto Integrador do curso de Análise e Desenvolvimento de Sistemas do Senac R
 
 ```mermaid
 flowchart LR
-    U[Navegador] -->|HTTP :3000| W[Front-end<br/>React + TanStack Router]
+    U[Navegador] -->|HTTP :3000| W[Front-end<br/>React + React Router]
     W -->|REST + JWT :8080| A[Back-end<br/>Spring Boot]
     A -->|JPA| D[(MySQL 8<br/>confeccoes)]
 ```
 
-A API é a única parte que acessa o banco. O front atual veio do protótipo feito no Base44 e ainda não está ligado à API: a demonstração e as contas criadas nele guardam os dados no próprio navegador (veja [frontend/README.md](frontend/README.md#dados-e-contas)).
+O front conversa com a API por REST, com um token JWT. A API é a única parte que acessa o banco. Com a demonstração ou com uma conta criada só no navegador, o front funciona sem a API e guarda os dados localmente.
 
 ## Tecnologias
 
 | Parte | Tecnologias |
 |---|---|
-| Front-end | React 19, TanStack Router, Vite 7, Tailwind CSS, Vitest, oxlint |
+| Front-end | React 19, React Router 8, Vite 8, Tailwind CSS, TypeScript, Vitest |
 | Back-end | Java 21, Spring Boot 3.3 (Web, Data JPA, Validation, Security), JWT, SpringDoc OpenAPI, JaCoCo |
 | Banco de dados | MySQL 8 (procedures, triggers, views), SQLite como alternativa local |
 | Infraestrutura | Docker Compose, GitHub Actions, GitHub Container Registry, CodeQL, Dependabot, Spring Boot Actuator e Prometheus |
