@@ -4,6 +4,14 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 
 ## [Não lançado]
 
+### Front-end
+
+- O front foi trocado pelo protótipo feito no Base44: site institucional, cadastro em três passos, demonstração com três perfis (Administrador, Responsável por setor e Funcionário), assistente da TRAMA e as telas de Início, Indicadores, Tendências, Catálogo, Vendas, Estoque, Clientes e fornecedores, Produção, Empresa, Comparar e Simular.
+- As fotos e a logo ficam em `frontend/public/img`, sem depender de servidores do Base44.
+- Contas e dados ficam no navegador (`src/api/client.js`); a ligação com a API volta numa próxima entrega.
+- O container do front passa a servir o build com `server.mjs` (Node puro), mantendo a porta 3000 e o `/api/health`.
+- Correções do protótipo: botão do assistente fora do lugar, fotos esticadas em Tendências e Catálogo, etiquetas "Em alta" sem cor, áreas bloqueadas abertas pelo endereço direto e páginas de erro em inglês.
+
 ## [1.0.0] - 2026-11-28
 
 ### Segurança

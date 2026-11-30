@@ -113,14 +113,14 @@ Numa VM que não repassa a virtualização da CPU, o WSL2 e o Docker não sobem.
 |---|---|---|
 | MySQL 8.4 (zip oficial) | serviço `TRAMA-MySQL`, `my.ini` com `log-bin-trust-function-creators=1` | `127.0.0.1:3308` |
 | API (`trama.jar`, perfil `dev`) | tarefa agendada `TRAMA API` no boot, [`iniciar-api.cmd`](../../deploy/demo/windows/iniciar-api.cmd) | `127.0.0.1:18080` |
-| Front (build com `VITE_API_URL` do domínio público, Node 24 portátil) | tarefa agendada `TRAMA Web` no boot, [`iniciar-web.cmd`](../../deploy/demo/windows/iniciar-web.cmd) | `127.0.0.1:13000` |
+| Front (build do Vite servido por `server.mjs`, Node 24 portátil) | tarefa agendada `TRAMA Web` no boot, [`iniciar-web.cmd`](../../deploy/demo/windows/iniciar-web.cmd) | `127.0.0.1:13000` |
 | HTTPS | bloco de [`Caddyfile.externo`](../../deploy/demo/Caddyfile.externo) no Caddy que já roda no servidor | portas 80 e 443 |
 
 As senhas ficam em `C:\trama-demo\config\segredos.cmd`, legível só por administradores. O Flyway cria a estrutura quando a API sobe; os dados de demonstração entram uma vez, na ordem do serviço `seed` do compose (`seeds/inserts.sql`, `tests/teste_triggers.sql`, `queries/transacoes.sql`, `seeds/seed_demonstracao_projetai.sql`). Logs em `C:\trama-demo\logs`.
 
 A API só escuta em `127.0.0.1` e lê o IP do visitante no `X-Forwarded-For` que o Caddy envia (`server.forward-headers-strategy=framework`, como no perfil `prod`). Se ela ficar exposta sem proxy na frente, tire essa opção, porque qualquer cliente poderia forjar o próprio IP.
 
-Para atualizar: gere o jar (`mvnw -DskipTests package`) e o build do front (`npm ci && npm run build` com `VITE_API_URL`), copie para `C:\trama-demo\api\trama.jar` e `C:\trama-demo\web` e reinicie as tarefas `TRAMA API` e `TRAMA Web`.
+Para atualizar: gere o jar (`mvnw -DskipTests package`) e o build do front (`npm ci && npm run build`), copie o jar para `C:\trama-demo\api\trama.jar` e `server.mjs`, `package.json` e a pasta `dist` do front para `C:\trama-demo\web` e reinicie as tarefas `TRAMA API` e `TRAMA Web`.
 
 Os usuários de demonstração têm senha pública: não cadastre dados reais nesse ambiente.
 

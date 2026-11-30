@@ -1,4 +1,4 @@
 node_modules
-build
-.react-router
+dist
 .env
+src/routeTree.gen.ts

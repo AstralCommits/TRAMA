@@ -27,3 +27,6 @@ Thumbs.db
 # Editor / OS files
 .vscode/
 .idea/
+
+# Gerado pelo TanStack Router a cada dev, build e typecheck
+src/routeTree.gen.ts
