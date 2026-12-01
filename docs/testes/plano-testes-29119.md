@@ -2,7 +2,7 @@
 
 | Campo | Informação |
 |---|---|
-| Versão | 1.0 — 09/11/2026 |
+| Versão | 1.1 — 01/12/2026 (execução automatizada e situação do front); 1.0 — 09/11/2026 |
 | Base de teste | [Especificação de Requisitos v2.0](../requisitos/especificacao-requisitos-29148.md) |
 | Coordenação | Toda a equipe; cada frente executa os casos da sua camada |
 
@@ -26,7 +26,7 @@ Técnicas: partição de equivalência e valor-limite (±5%, 0%/100%, valores ne
 
 ### 1.3 Ambiente
 
-MySQL 8 via `docker compose` da raiz (porta 3307); API no perfil `dev`; Front com `VITE_API_URL=http://localhost:8080`; dados do `inserts.sql`.
+MySQL 8 via `docker compose` da raiz (porta 3307); API no perfil `dev`; dados das migrações Flyway e do seed. Em 01/12/2026 o front guarda os dados no navegador (ver [arquitetura](../arquitetura/descricao-arquitetura-42010.md), COR-04): os casos de API rodam pelos testes automatizados e os de UI pela demonstração do front.
 
 ### 1.4 Critérios
 
@@ -105,7 +105,29 @@ Preencher a cada rodada (16/11 e 22/11). Status: ✅ passou · ❌ falhou · ⏸
 | CT-19 | — | — | | |
 | CT-20 | — | — | | |
 
-### Situação em 09/11 (antes da execução formal)
+### 3.1 Execução automatizada em 01/12/2026
+
+Os testes abaixo rodam a cada Pull Request no GitHub Actions (`backend.yml`, `frontend.yml` e `database.yml`) e passaram na `main`. "Teste" indica o método que cobre o caso.
+
+| ID | Status | Evidência |
+|---|---|---|
+| CT-01 | ✅ | `CadastrosEVendasIntegrationTest.categoriaCrudCompleto` |
+| CT-03 | ✅ | `CadastrosEVendasIntegrationTest.confeccaoCrudValidaCidadeECnpj` (Recife recusada); CHECK de cidade no `database.yml` |
+| CT-04 | ✅ | `JwtAndImportacaoIntegrationTest.csvImportWithDuplicateRowsRollsBackSalesAndRecordsError` |
+| CT-09 a CT-11 | ✅ | `IndicadoresTendenciasIntegrationTest.tendenciasClassificamAltaQuedaEEstavel` e `categoriaSemPeriodoAnteriorFicaSemBase` |
+| CT-12 e CT-13 | ✅ | `CenarioIntegrationTest.scenarioCalculatesImpactFromPersistedSalesAndRejectsAboveOneHundred` (faturamento real vindo das vendas gravadas; 101% recusado) |
+| CT-14 | ✅ | `CadastrosEVendasIntegrationTest.cenarioDeConcorrenciaCriaListaESimula` |
+| CT-15 | ✅ | `JwtAndImportacaoIntegrationTest.requisicaoSemTokenRecebe401`; `AuthIntegrationTest.meSemTokenRetorna401` |
+| CT-16 (API) | ✅ | `JwtAndImportacaoIntegrationTest.empresarioRecebe403AoCadastrarCategoria` |
+| CT-20 (parcial) | ✅ | `AuthIntegrationTest` e `JwtAndImportacaoIntegrationTest.loginValidatesPasswordAndReturnsBearerToken`; `MigracoesMySqlTest.triggersGravamOHistoricoDeAlteracaoEExclusao` |
+| Segurança | ✅ | `SegurancaXssIntegrationTest` (entradas com script recusadas e cabeçalhos de segurança) |
+| Contrato | ✅ | `ContratoOpenApiTest.contratoVersionadoEstaIgualAoDaApi`; tipos do front conferidos no `frontend.yml` |
+
+Casos de UI ligados à API (CT-02, CT-05 a CT-08 e CT-16 na tela) dependem da ligação do front à API, que é a próxima etapa. CT-17 (desempenho), CT-18 e CT-19 não foram executados formalmente.
+
+No front atual, os testes do Vitest cobrem as regras das telas: dados da demonstração relativos à data, ordem das vendas, "mais vendido", crescimento contra o mês anterior, peças em alta e em queda em cada mês, estoque abaixo do mínimo e produção atrasada. Em 01/12/2026 as telas também foram abertas em navegador automatizado (Playwright), sem erros no console.
+
+### 3.2 Situação em 09/11 (antes da execução formal, histórico)
 
 - Banco: workflow Docker MySQL confere 11 tabelas com dados; `gerar_sqlite.py` passa em `foreign_key_check` e `integrity_check`.
 - Back-end: 7 testes em `ApiIntegrationTest` e 1 classe de teste de indicadores na branch `back-05`; a `main` não compila (AUD-01), então nenhum teste roda hoje.
@@ -115,6 +137,6 @@ Preencher a cada rodada (16/11 e 22/11). Status: ✅ passou · ❌ falhou · ⏸
 
 | ID | Caso | Descrição | Severidade | Responsável | Status |
 |---|---|---|---|---|---|
-| DEF-01 | — | `main` do Back-end não compila (AUD-01) | Crítica | Gabriela | Aberto |
-| DEF-02 | CT-15 | JWT não validado (AUD-02) | Crítica | Gabriela | Aberto |
-| DEF-03 | CT-12 | Faturamento real fixo em R$ 10.000 (AUD-06) | Alta | Gabriela | Aberto |
+| DEF-01 | — | `main` do Back-end não compila (AUD-01) | Crítica | Gabriela | Fechado: a `main` compila e passa no CI |
+| DEF-02 | CT-15 | JWT não validado (AUD-02) | Crítica | Gabriela | Fechado: CT-15 passa |
+| DEF-03 | CT-12 | Faturamento real fixo em R$ 10.000 (AUD-06) | Alta | Gabriela | Fechado: o cenário usa as vendas gravadas (CT-12 passa) |

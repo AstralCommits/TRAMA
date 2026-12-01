@@ -127,15 +127,16 @@ export default function EntryDialog({ open, initialTab = "demo", onOpenChange, o
           {tab === "staff" && (
             <div className="mt-5">
               <p className="text-[14px] leading-relaxed text-site-ink-soft">
-                Trabalha numa confecção? Peça o código de acesso ao responsável, como{" "}
-                <span className="font-semibold text-site-ink">FIO-4821</span>. Só quem tem o
-                código entra na empresa.
+                Trabalha numa confecção? Com a TRAMA ligada ao servidor, você entra na empresa com o
+                código de acesso que o responsável passar, como{" "}
+                <span className="font-semibold text-site-ink">FIO-4821</span>. Nesta versão, veja como
+                cada perfil da equipe usa a plataforma pela demonstração.
               </p>
               <button
-                onClick={onGoRegister}
+                onClick={() => onStartDemo("staff")}
                 className="press mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-site-clay px-5 text-[15px] font-semibold text-site-cream hover:bg-site-clay-deep"
               >
-                Criar meu cadastro
+                Ver a demonstração como funcionário
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button

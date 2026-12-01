@@ -1,5 +1,7 @@
 # Publicação do TRAMA na branch dev
 
+> Histórico (09/11/2026): instruções do pacote de entrega antigo, quando o repositório tinha as pastas `Frontend` e `Backend` e a branch `dev`. Hoje o fluxo é `develop` → `main` por Pull Request, descrito em [Ambientes e operação](../operacao/ambientes.md#publicar-uma-versão).
+
 1. Extraia o ZIP e abra o terminal na pasta `TRAMA-Entrega`.
 2. Configure o repositório remoto da equipe (se ainda não estiver configurado): `git remote -v`.
 3. Atualize a branch de destino:

@@ -109,7 +109,7 @@ function CompanyPage() {
                   {company?.access_code || "FIO-0000"}
                 </p>
                 <p className="mt-1 max-w-sm text-[12px] text-muted-foreground">
-                  Só quem tem este código consegue se cadastrar na sua empresa.
+                  Com a TRAMA ligada ao servidor, só quem tem este código consegue se cadastrar na sua empresa.
                 </p>
               </div>
               <div className="flex gap-2">

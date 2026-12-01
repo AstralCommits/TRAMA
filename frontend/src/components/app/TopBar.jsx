@@ -7,7 +7,7 @@ import AccountMenu from "./AccountMenu";
 import { parentOf } from "@/lib/access";
 
 export default function TopBar({ onOpenMobile }) {
-  const { company, demo, profile, changeProfile, canEdit } = useWorkspace();
+  const { company, demo, profile, changeProfile } = useWorkspace();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const navigate = useNavigate();
   const isHome = pathname === "/app" || pathname === "/app/";
@@ -53,7 +53,7 @@ export default function TopBar({ onOpenMobile }) {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          {demo && canEdit("empresa") && (
+          {demo && (
             <div className="hidden sm:block">
               <Select value={profile} onValueChange={changeProfile}>
                 <SelectTrigger className="h-9 w-[196px] rounded-xl border-border bg-card text-[12px]">

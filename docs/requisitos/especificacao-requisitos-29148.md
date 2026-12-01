@@ -7,12 +7,13 @@
 | Disciplina / professor | Engenharia de Requisitos — Prof. Me. Paulo Pimentel |
 | Equipe | AstralCommits — Gyovanna Gabrielly, Maria Nicolle, Ester Reis, Gabriela Olegário, Jamile Keiller e Júlia Cássia |
 | Norma | ISO/IEC/IEEE 29148:2018 (substitui a IEEE Std 830-1998), com atributos de qualidade da ISO/IEC 25010:2011 |
-| Versão | 2.0 — 09/11/2026 |
+| Versão | 2.1 — 01/12/2026 |
 
 ## Histórico de revisões
 
 | Versão | Data | Descrição | Autores |
 |---|---|---|---|
+| 2.1 | 01/12/2026 | Situação de implementação atualizada (seção 5.1); o quadro de 09/11 fica como histórico | AstralCommits |
 | 2.0 | 09/11/2026 | Migração para a ISO/IEC/IEEE 29148: requisitos de stakeholder (StRS), atributos de cada requisito (fonte, método de verificação, status), situação de implementação e rastreabilidade até código e casos de teste | AstralCommits |
 | 1.0 | 26/10/2026 | Reestruturação no modelo IEEE 830, revisada pelo checklist de V&V | AstralCommits |
 | 0.2 | 28/09/2026 | Relatório da Atividade III (escopo, entidades, endpoints, telas) | AstralCommits |
@@ -196,7 +197,28 @@ Cada requisito tem método definido (seções 3.1 a 3.6) e ao menos um caso de t
 
 Registro: tabela `entrevista` (campo `achou_algo_novo`) e ata anexada ao relatório final.
 
-## 5. Rastreabilidade e situação de implementação (09/11/2026)
+## 5. Rastreabilidade e situação de implementação
+
+### 5.1 Situação em 01/12/2026
+
+O back-end e o banco atendem os requisitos funcionais pela API, com testes automatizados no CI (ver [plano de testes](../testes/plano-testes-29119.md), seção 3.1). O front-end desta versão guarda os dados no navegador e ainda não chama a API (ver [arquitetura](../arquitetura/descricao-arquitetura-42010.md), COR-04 e COR-05); por isso a coluna do front marca 🟡 onde a tela existe só com dados locais.
+
+| Req. | Banco de Dados | Back-end (API) | Front-end | Casos de teste | Situação |
+|---|---|---|---|---|---|
+| RF01 | ✅ | ✅ `CategoriaController` | 🟡 categorias em Empresa, local | CT-01 | 🟡 |
+| RF02 | ✅ | ✅ `ConfeccaoController`, `/api/cidades` | 🟡 dados da confecção em Empresa, local | CT-03 | 🟡 |
+| RF03 | ✅ | ✅ `VendaController`, `ImportacaoController` (CSV) | 🟡 vendas e importação de CSV, local | CT-04 | 🟡 |
+| RF04 | ✅ | ✅ `origemDado` e `nomeFonte` | ❌ origem não aparece na tela | — | 🟡 |
+| RF05 | ✅ | ✅ `IndicadorController` | 🟡 Início e Indicadores, local | — | 🟡 |
+| RF06 | — | ✅ `GET /api/indicadores/tendencias` (±5%, SEM BASE) | 🟡 Tendências, local | CT-09 a CT-11 | 🟡 |
+| RF07 | ✅ | ✅ `CenarioController` com faturamento real | 🟡 Simular, local | CT-12, CT-13 | 🟡 |
+| RF08 | ✅ | ✅ cenários salvos | 🟡 simulações salvas, local | CT-14 | 🟡 |
+| RF09 | ✅ | ✅ JWT, perfis ADMIN e EMPRESARIO | 🟡 login local e perfis da demonstração | CT-15, CT-16 | 🟡 |
+| RNF07 | ✅ | ✅ BCrypt; segredo do JWT obrigatório fora do perfil `local` | — | CT-20 | ✅ |
+| RNF09 | — | ✅ Swagger e contrato OpenAPI versionado | — | `ContratoOpenApiTest` | ✅ |
+| RNF10 | — | ✅ `ApiExceptionHandler` (Problem Details) | ✅ mensagens nas telas | `errosDaApiSeguemProblemDetails` | ✅ |
+
+### 5.2 Situação em 09/11/2026 (histórico)
 
 Legenda: ✅ pronto · 🟡 parcial · ❌ não iniciado. Detalhes dos achados em [auditoria](../auditoria/2026-11-09-auditoria.md).
 

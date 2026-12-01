@@ -41,7 +41,7 @@ O mesmo teste pode ser rodado no GitHub, sem Docker local, pelo workflow [`produ
 ## Publicar uma versão
 
 1. Na `develop`, registre a versão no [CHANGELOG](../../CHANGELOG.md) e leve a `develop` para a `main` por Pull Request.
-2. Defina a variável do repositório `TRAMA_API_URL` (Settings → Secrets and variables → Actions → Variables) com o endereço público do TRAMA, por exemplo `https://trama.exemplo.com.br` (sem `/api` no fim). O front recebe esse endereço no build e chama a API em `/api` no mesmo domínio.
+2. Defina a variável do repositório `TRAMA_API_URL` (Settings → Secrets and variables → Actions → Variables) com o endereço público do TRAMA, por exemplo `https://trama.exemplo.com.br` (sem `/api` no fim). O endereço é passado ao build do front (`VITE_API_URL`) para a ligação com a API, que é a próxima etapa; nesta versão o front guarda os dados no navegador e a API atende em `/api` no mesmo domínio.
 3. Na `main` atualizada, crie a tag e envie:
 
    ```bash
