@@ -31,3 +31,72 @@ describe("dados de demonstração", () => {
     expect(variation(110, 100)).toBeCloseTo(10, 6);
   });
 });
+
+describe("dados de demonstração guardados num mês anterior", () => {
+  it("refaz as vendas de exemplo para o mês atual e mantém as vendas cadastradas", async () => {
+    const { refreshDemoData } = await import("@/lib/demoStore");
+    const { currentMonthKey } = await import("@/lib/format");
+    const old = buildDemoData();
+    const stale = {
+      ...old,
+      generated_month: "2000-01",
+      sales: [
+        ...old.sales.map((sale) => ({ ...sale, date: `2000-01-${sale.date.slice(8)}` })),
+        { id: "minha", product_id: "p-1", quantity: 1, total: 10, date: "2000-01-05", source: "manual" },
+      ],
+    };
+    const fresh = refreshDemoData(stale);
+    expect(fresh.generated_month).toBe(currentMonthKey());
+    expect(fresh.sales.some((sale) => sale.id === "minha")).toBe(true);
+    const result = kpis(fresh.sales, fresh.products);
+    expect(result.revenue).toBeGreaterThan(0);
+    expect(result.series.every((month) => month.revenue > 0)).toBe(true);
+    expect(refreshDemoData(fresh)).toBe(fresh);
+  });
+});
+
+describe("consistência entre as telas", () => {
+  it("as vendas saem da mais recente para a mais antiga, misturando as peças do mesmo dia", async () => {
+    const { sortSalesByRecency } = await import("@/lib/format");
+    const data = buildDemoData();
+    const sorted = sortSalesByRecency(data.sales);
+    for (let i = 1; i < sorted.length; i += 1) {
+      const prev = sorted[i - 1];
+      const cur = sorted[i];
+      expect(prev.date >= cur.date).toBe(true);
+      if (prev.date === cur.date) expect(prev.created_date >= cur.created_date).toBe(true);
+    }
+    const nova = { id: "nova", date: sorted[0].date, created_date: "9999-12-31T00:00:00.000Z" };
+    expect(sortSalesByRecency([...sorted, nova])[0].id).toBe("nova");
+    const firstDay = sorted.filter((sale) => sale.date === sorted[sorted.length - 1].date);
+    expect(new Set(firstDay.map((sale) => sale.product_id)).size).toBeGreaterThan(1);
+  });
+
+  it("início, catálogo e assistente apontam o mesmo mais vendido do mês", async () => {
+    const { topSeller, assistantAnswer } = await import("@/lib/analytics");
+    const data = buildDemoData();
+    const top = topSeller(productStats(data.sales, data.products));
+    expect(top).not.toBeNull();
+    expect(kpis(data.sales, data.products).topProduct.id).toBe(top.id);
+    const answer = assistantAnswer("Qual foi meu produto mais vendido?", data);
+    expect(answer.summary).toContain(top.name);
+  });
+
+  it("o assistente encontra os dois meses de dados para sugerir a produção", async () => {
+    const { assistantAnswer } = await import("@/lib/analytics");
+    const data = buildDemoData();
+    const answer = assistantAnswer("O que devo produzir este mês?", data);
+    expect(answer.summary).toMatch(/^Produza mais/);
+    expect(answer.bullets.join(" ")).not.toMatch(/Ainda não há/);
+  });
+
+  it("as tendências da demo seguem o mercado: tricô sobe e vestido cai todo mês", () => {
+    const data = buildDemoData();
+    const stats = productStats(data.sales, data.products);
+    const byName = new Map(stats.map((item) => [item.name, item]));
+    expect(byName.get("Conjunto Tricô Verão").growth).toBeGreaterThan(0);
+    expect(byName.get("Vestido Midi Canelado").growth).toBeLessThan(0);
+    const series = monthlySeries(data.sales, 6);
+    expect(series.every((month) => month.revenue > 0)).toBe(true);
+  });
+});

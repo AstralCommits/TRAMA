@@ -66,8 +66,26 @@ export function categoryShares(sales, key) {
 }
 
 export function topProducts(sales, products, key, limit = 5) {
-  const stats = productStats(sales, products).filter((item) => item.current > 0);
+  const stats = productStats(sales, products, key).filter((item) => item.current > 0);
   return stats.sort((a, b) => b.current - a.current).slice(0, limit);
+}
+
+// "Mais vendido" em toda a TRAMA: a peça com mais peças vendidas no mês (desempate pelo faturamento).
+export function topSeller(stats) {
+  return (
+    [...stats]
+      .filter((item) => item.currentQty > 0)
+      .sort((a, b) => b.currentQty - a.currentQty || b.current - a.current)[0] || null
+  );
+}
+
+// A peça que mais cresceu do mês anterior para o mês escolhido.
+export function fastestGrowing(stats) {
+  return (
+    [...stats]
+      .filter((item) => item.previous > 0 && item.current > item.previous)
+      .sort((a, b) => b.growth - a.growth)[0] || null
+  );
 }
 
 export function monthSynthesis(sales, key, products) {
@@ -99,9 +117,11 @@ export function monthlySeries(sales, count = 6) {
   return keys.map((key) => map.get(key));
 }
 
-export function productStats(sales, products) {
-  const current = currentMonthKey();
-  const previous = lastMonthKeys(2)[0];
+// Números de cada peça: total do histórico (qty, revenue) e do mês escolhido comparado ao
+// mês anterior (current/previous em R$, currentQty/previousQty em peças). Por padrão, o mês atual.
+export function productStats(sales, products, key = currentMonthKey()) {
+  const current = key;
+  const previous = previousMonthKey(key);
   const map = new Map(
     products.map((product) => [
       product.id,
@@ -117,6 +137,8 @@ export function productStats(sales, products) {
         revenue: 0,
         current: 0,
         previous: 0,
+        currentQty: 0,
+        previousQty: 0,
         lastSale: null,
       },
     ])
@@ -128,9 +150,15 @@ export function productStats(sales, products) {
     const total = Number(sale.total) || 0;
     stat.qty += Number(sale.quantity) || 0;
     stat.revenue += total;
-    const key = monthKeyOf(sale.date);
-    if (key === current) stat.current += total;
-    if (key === previous) stat.previous += total;
+    const saleMonth = monthKeyOf(sale.date);
+    if (saleMonth === current) {
+      stat.current += total;
+      stat.currentQty += Number(sale.quantity) || 0;
+    }
+    if (saleMonth === previous) {
+      stat.previous += total;
+      stat.previousQty += Number(sale.quantity) || 0;
+    }
     if (!stat.lastSale || sale.date > stat.lastSale) stat.lastSale = sale.date;
   });
 
@@ -151,19 +179,8 @@ export function kpis(sales, products) {
   const thisMonth = series[series.length - 1];
   const prevMonth = series[series.length - 2];
   const stats = productStats(sales, products);
-  const soldThisMonth = stats.filter((item) => item.current > 0);
-
-  const topProduct =
-    [...soldThisMonth].sort((a, b) => b.current - a.current)[0] ||
-    [...stats].sort((a, b) => b.qty - a.qty)[0] ||
-    null;
-
-  const fastestGrowing =
-    soldThisMonth
-      .filter((item) => item.previous > 0 && item.current > item.previous)
-      .sort((a, b) => b.growth - a.growth)[0] ||
-    [...soldThisMonth].sort((a, b) => b.current - a.current)[0] ||
-    null;
+  const topProduct = topSeller(stats);
+  const fastest = fastestGrowing(stats) || topProduct;
 
   const revenue = thisMonth?.revenue || 0;
   const pieces = thisMonth?.pieces || 0;
@@ -176,28 +193,11 @@ export function kpis(sales, products) {
     avgPrice: pieces ? revenue / pieces : 0,
     delta,
     topProduct,
-    fastestGrowing,
+    fastestGrowing: fastest,
     totalRevenue: stats.reduce((sum, item) => sum + item.revenue, 0),
     totalPieces: stats.reduce((sum, item) => sum + item.qty, 0),
     monthKey: currentMonthKey(),
   };
-}
-
-export function businessTrends(stats) {
-  const active = stats.filter((item) => item.current > 0 || item.previous > 0);
-  const rising = active
-    .filter((item) => item.growth > 0)
-    .sort((a, b) => b.growth - a.growth)
-    .slice(0, 4);
-  const falling = active
-    .filter((item) => item.growth < 0)
-    .sort((a, b) => a.growth - b.growth)
-    .slice(0, 4);
-  const stable = active
-    .filter((item) => Math.abs(item.growth) <= 3)
-    .sort((a, b) => b.current - a.current)
-    .slice(0, 4);
-  return { rising, falling, stable };
 }
 
 const BENCHMARK = [
@@ -294,8 +294,7 @@ export function assistantAnswer(question, ctx) {
   const text = normalize(question);
   const month = detectMonth(question) || currentMonthKey();
   const scoped = salesInMonth(sales, month);
-  const stats = productStats(sales, products);
-  const scopedStats = productStats(scoped, products);
+  const stats = productStats(sales, products, month);
 
   const has = (...words) => words.some((word) => text.includes(normalize(word)));
 
@@ -309,7 +308,7 @@ export function assistantAnswer(question, ctx) {
   }
 
   if (has("mais vendid", "mais vendeu", "top", "campe")) {
-    const top = [...scopedStats].filter((item) => item.qty > 0).sort((a, b) => b.qty - a.qty)[0];
+    const top = topSeller(stats);
     if (!top) {
       return {
         summary: `Não encontrei vendas em ${monthLongOf(month)}.`,
@@ -320,8 +319,8 @@ export function assistantAnswer(question, ctx) {
     return {
       summary: `O produto mais vendido em ${monthLongOf(month)} foi ${top.name}.`,
       bullets: [
-        `Foram ${num(top.qty)} peças, somando ${brl(top.revenue)}.`,
-        `Preço médio de ${brl(top.avgPrice)} por peça.`,
+        `Foram ${num(top.currentQty)} peças, somando ${brl(top.current)}.`,
+        `Preço médio de ${brl(top.current / top.currentQty)} por peça.`,
       ],
       action: { label: "Ver no catálogo", to: "/app/catalogo" },
       followUps: ["Qual cidade mais compra de mim?", "O que devo produzir este mês?"],
@@ -373,21 +372,19 @@ export function assistantAnswer(question, ctx) {
   }
 
   if (has("cresceu", "cresc", "subiu", "em alta", "aument")) {
-    const rising = [...scopedStats]
-      .filter((item) => item.previous > 0 && item.current > item.previous)
-      .sort((a, b) => b.growth - a.growth)[0];
+    const rising = fastestGrowing(stats);
     if (!rising) {
       return {
-        summary: "Não encontrei uma peça em crescimento neste mês.",
+        summary: `Não encontrei uma peça em crescimento em ${monthLongOf(month)}.`,
         bullets: ["Preciso de vendas em dois meses seguidos para comparar."],
         action: { label: "Ver tendências", to: "/app/tendencias" },
         followUps: DEFAULT_SUGGESTIONS,
       };
     }
     return {
-      summary: `${rising.name} é a peça que mais cresceu.`,
+      summary: `${rising.name} é a peça que mais cresceu em ${monthLongOf(month)}.`,
       bullets: [
-        `Cresceu ${pctLabel(rising.growth)} de um mês para o outro.`,
+        `Cresceu ${pctLabel(rising.growth)} em relação a ${monthLongOf(previousMonthKey(month))}.`,
         `Faturou ${brl(rising.current)} em ${monthLongOf(month)}.`,
       ],
       action: { label: "Ver tendências", to: "/app/tendencias" },
@@ -401,14 +398,14 @@ export function assistantAnswer(question, ctx) {
       .sort((a, b) => a.growth - b.growth)[0];
     if (!falling) {
       return {
-        summary: "Nenhuma peça em queda forte neste mês.",
+        summary: `Nenhuma peça em queda em ${monthLongOf(month)}.`,
         bullets: ["Bom sinal: o mix está estável."],
         action: { label: "Ver tendências", to: "/app/tendencias" },
         followUps: DEFAULT_SUGGESTIONS,
       };
     }
     return {
-      summary: `${falling.name} caiu ${pctLabel(falling.growth)}.`,
+      summary: `${falling.name} caiu ${pctLabel(falling.growth)} em ${monthLongOf(month)}.`,
       bullets: ["Vale segurar a produção dessa peça e testar outra cor."],
       action: { label: "Ver tendências", to: "/app/tendencias" },
       followUps: ["O que devo produzir este mês?", "O que está em alta no mercado?"],
@@ -438,16 +435,19 @@ export function assistantAnswer(question, ctx) {
   }
 
   if (has("produzir", "producao", "produção", "fabricar")) {
-    const rising = [...scopedStats]
-      .filter((item) => item.previous > 0 && item.current > item.previous)
-      .sort((a, b) => b.growth - a.growth)[0];
+    const rising = fastestGrowing(stats);
+    const hasPrevious = stats.some((item) => item.previous > 0);
     const low = inventory.filter((item) => Number(item.quantity) <= Number(item.min_quantity));
     return {
       summary: rising
         ? `Produza mais ${rising.name.toLowerCase()} neste mês.`
         : "Mantenha o mix atual e acompanhe as próximas semanas.",
       bullets: [
-        rising ? `${rising.name} cresceu ${pctLabel(rising.growth)} em relação ao mês passado.` : "Ainda não há dois meses de dados para comparar.",
+        rising
+          ? `${rising.name} cresceu ${pctLabel(rising.growth)} em relação a ${monthLongOf(previousMonthKey(month))}.`
+          : hasPrevious
+            ? "Nenhuma peça cresceu em relação ao mês passado."
+            : "Ainda não há dois meses de vendas para comparar.",
         low.length ? `${low[0].product_name} está abaixo do estoque mínimo.` : "Nenhum item abaixo do mínimo no estoque.",
         `${TREND_CATALOG[0].name} está em alta no mercado do Agreste.`,
       ],
@@ -460,7 +460,7 @@ export function assistantAnswer(question, ctx) {
     return answerRevenue(sales, month);
   }
 
-  const top = [...scopedStats].filter((item) => item.qty > 0).sort((a, b) => b.qty - a.qty)[0];
+  const top = topSeller(stats);
   return {
     summary: "Ainda não sei responder isso com os seus dados.",
     bullets: [

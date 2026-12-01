@@ -4,12 +4,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useWorkspace, PROFILE_LABELS } from "@/hooks/useWorkspace";
 import { LogoMark } from "@/components/site/Logo";
 import AccountMenu from "./AccountMenu";
+import { parentOf } from "@/lib/access";
 
 export default function TopBar({ onOpenMobile }) {
   const { company, demo, profile, changeProfile, canEdit } = useWorkspace();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const navigate = useNavigate();
   const isHome = pathname === "/app" || pathname === "/app/";
+  const parent = parentOf(pathname);
+  const back = isHome
+    ? { to: "/", label: "Voltar ao site" }
+    : parent
+      ? { to: parent.to, label: `Voltar para ${parent.label}` }
+      : { to: "/app", label: "Voltar para o início" };
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background">
@@ -23,9 +30,9 @@ export default function TopBar({ onOpenMobile }) {
         </button>
 
         <button
-          onClick={() => navigate({ to: isHome ? "/" : "/app" })}
-          aria-label={isHome ? "Voltar ao site" : "Voltar para o início"}
-          title={isHome ? "Voltar ao site" : "Voltar para o início"}
+          onClick={() => navigate({ to: back.to })}
+          aria-label={back.label}
+          title={back.label}
           className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
           <ArrowLeft className="h-[18px] w-[18px]" />

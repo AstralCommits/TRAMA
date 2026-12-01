@@ -23,10 +23,8 @@ function SalesPage() {
   const [month, setMonth] = useState(currentMonthKey());
 
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
-  const rows = useMemo(
-    () => salesInMonth(sales, month).sort((a, b) => (a.date < b.date ? 1 : -1)),
-    [sales, month]
-  );
+  // As vendas já chegam da mais recente para a mais antiga (useWorkspace), igual ao início.
+  const rows = useMemo(() => salesInMonth(sales, month), [sales, month]);
   const totals = useMemo(() => monthTotals(sales, month), [sales, month]);
   const previous = useMemo(() => monthTotals(sales, previousMonthKey(month)), [sales, month]);
 

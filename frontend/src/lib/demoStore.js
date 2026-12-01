@@ -1,3 +1,5 @@
+import { sortSalesByRecency } from "./format";
+
 const SESSION_KEY = "trama.demo.session";
 const DATA_KEY = "trama.demo.data.v2-previa";
 
@@ -34,6 +36,7 @@ const PRODUCTS = [
     quantity: 46,
     min_quantity: 20,
     weight: 1.35,
+    trend: 0.1,
     photo: photo("6d78edc10eecc2f36390cabb27e87c5e"),
   },
   {
@@ -46,6 +49,7 @@ const PRODUCTS = [
     quantity: 9,
     min_quantity: 15,
     weight: 0.9,
+    trend: 0.03,
     photo: photo("2a93af33e6b8268efea2d5101cc93f76"),
   },
   {
@@ -58,6 +62,7 @@ const PRODUCTS = [
     quantity: 31,
     min_quantity: 15,
     weight: 0.7,
+    trend: -0.02,
     photo: photo("2a49d84fee7f1a8ccda2104f7995237c"),
   },
   {
@@ -70,6 +75,7 @@ const PRODUCTS = [
     quantity: 84,
     min_quantity: 30,
     weight: 1.2,
+    trend: 0.02,
     photo: photo("b866af33a8c9316fce40ec729dde9511"),
   },
   {
@@ -82,6 +88,7 @@ const PRODUCTS = [
     quantity: 12,
     min_quantity: 12,
     weight: 1.0,
+    trend: -0.03,
     photo: photo("4dd647f8e2600a7842d26861e1505bdd"),
   },
   {
@@ -94,6 +101,7 @@ const PRODUCTS = [
     quantity: 22,
     min_quantity: 12,
     weight: 0.8,
+    trend: 0.05,
     photo: photo("290e70fb18e2e753719bd153a7a7e101"),
   },
   {
@@ -106,6 +114,7 @@ const PRODUCTS = [
     quantity: 6,
     min_quantity: 10,
     weight: 0.55,
+    trend: 0.12,
     photo: photo("9c560937ebc8a7a4c77f221b951973bd"),
   },
   {
@@ -118,6 +127,7 @@ const PRODUCTS = [
     quantity: 18,
     min_quantity: 10,
     weight: 0.6,
+    trend: -0.07,
     photo: photo("8f1871d0f7a990b9e0a07c977ad80422"),
   },
   {
@@ -130,6 +140,7 @@ const PRODUCTS = [
     quantity: 14,
     min_quantity: 10,
     weight: 0.65,
+    trend: 0.06,
     photo: photo("13c788329ebc94a734e5f9dc322932fc"),
   },
   {
@@ -142,6 +153,7 @@ const PRODUCTS = [
     quantity: 8,
     min_quantity: 12,
     weight: 0.75,
+    trend: 0.08,
     photo: photo("392240f3d5038ad4e8d8adcb53acd4e2"),
   },
 ];
@@ -203,7 +215,7 @@ export const MARKET_TRENDS = [
     category: "Vestidos",
     growth: -6,
     status: "queda",
-    note: "Demanda caindo nas feiras. Segure a produção e espere o fim do ano.",
+    note: "Demanda caindo nas feiras com o calor. Segure a produção e priorize peças leves.",
     photo: photo("8f1871d0f7a990b9e0a07c977ad80422"),
     series: [14, 13, 12, 11, 10, 9],
   },
@@ -218,48 +230,62 @@ export function monthKey(dateStr) {
   return dateStr.slice(0, 7);
 }
 
-function buildSales(products) {
-  const sales = [];
-  const today = new Date();
-  const months = [];
-  for (let back = 5; back >= 0; back -= 1) {
-    months.push(new Date(today.getFullYear(), today.getMonth() - back, 1));
-  }
+// Mês em que os dados de exemplo foram gerados. Quando o mês vira, as vendas de exemplo
+// são refeitas para os seis meses que terminam no mês atual (ver loadDemoData).
+function currentMonth() {
+  return monthKey(isoDate(new Date()));
+}
 
-  months.forEach((monthStart, monthIndex) => {
-    const monthNumber = monthStart.getMonth();
-    const daysInMonth = new Date(monthStart.getFullYear(), monthNumber + 1, 0).getDate();
-    const isCurrentMonth = monthIndex === months.length - 1;
-    const lastDay = isCurrentMonth ? today.getDate() : daysInMonth;
+// Sobe quando o gerador de vendas de exemplo muda, para quem já abriu a demo receber a versão nova.
+const SEED_VERSION = 3;
+
+// Quanto cada peça cresce (ou cai) por mês nos dados de exemplo. Segue as tendências de
+// mercado acima: short jeans e tricô em alta, vestido em queda, moletom e básica estáveis.
+const SEED_TREND = new Map(PRODUCTS.map((product) => [product.name, product.trend]));
+
+// Vendas de exemplo dos seis meses que terminam no mês atual. O mês atual recebe o volume de
+// um mês cheio, espalhado pelos dias que já passaram, para a demonstração nunca abrir zerada.
+function buildSales(products, today = new Date()) {
+  const sales = [];
+  for (let monthIndex = 0; monthIndex < 6; monthIndex += 1) {
+    const monthStart = new Date(today.getFullYear(), today.getMonth() - 5 + monthIndex, 1);
+    const year = monthStart.getFullYear();
+    const month = monthStart.getMonth();
+    const isCurrentMonth = monthIndex === 5;
+    const lastDay = isCurrentMonth ? today.getDate() : new Date(year, month + 1, 0).getDate();
 
     products.forEach((product, productIndex) => {
-      const growth = 1 + monthIndex * 0.14;
-      const base = Math.max(1, Math.round(product.weight * 7 * growth));
-      const wobble = ((monthIndex * 7 + productIndex * 11) % 5) - 2;
-      const count = Math.max(1, base + wobble);
+      const trend = product.trend ?? SEED_TREND.get(product.name) ?? 0.04;
+      const count = Math.max(1, Math.round(product.weight * 8 * (1 + trend) ** monthIndex));
       for (let i = 0; i < count; i += 1) {
-        const day = 1 + ((monthIndex * 3 + productIndex * 7 + i * 5) % Math.max(lastDay, 1));
-        const date = new Date(monthStart.getFullYear(), monthNumber, day);
-        if (date > today) continue;
-        const quantity = 1 + ((monthIndex + productIndex + i) % 4);
+        const day = 1 + ((i * 7 + productIndex * 3 + monthIndex) % lastDay);
+        const hour = 8 + ((i * 5 + productIndex * 3) % 10);
+        const minute = (i * 17 + productIndex * 11) % 60;
+        const quantity = 1 + ((productIndex + i) % 4);
+        let date = new Date(year, month, day, hour, minute);
+        // Vendas de hoje ficam antes da hora atual, para a venda que alguém cadastrar agora vir primeiro.
+        if (date > today) {
+          const dayStart = new Date(year, month, day).getTime();
+          date = new Date(Math.max(dayStart, today.getTime() - (1 + ((i * 13 + productIndex * 7) % 240)) * 60000));
+        }
         sales.push({
           id: `s-${monthIndex}-${productIndex}-${i}`,
-          product_id: products[productIndex].id,
-          product_name: products[productIndex].name,
-          category: products[productIndex].category,
+          product_id: product.id,
+          product_name: product.name,
+          category: product.category,
           quantity,
-          unit_price: products[productIndex].price,
+          unit_price: product.price,
           date: isoDate(date),
-          total: Number((quantity * products[productIndex].price).toFixed(2)),
+          created_date: date.toISOString(),
+          total: Number((quantity * product.price).toFixed(2)),
           city: CITIES[(monthIndex + productIndex + i) % CITIES.length],
           channel: CHANNELS[(productIndex + i) % CHANNELS.length],
           source: "exemplo",
         });
       }
     });
-  });
-
-  return sales.sort((a, b) => (a.date < b.date ? 1 : -1));
+  }
+  return sortSalesByRecency(sales);
 }
 
 const CONTACTS = [
@@ -297,6 +323,7 @@ export function buildDemoData() {
     description: `${product.name} confeccionada no Agreste, com tecido de qualidade e caimento confortável.`,
     photos: [product.photo],
     weight: product.weight,
+    trend: product.trend,
     created_at: new Date().toISOString(),
   }));
 
@@ -323,6 +350,8 @@ export function buildDemoData() {
   }));
 
   return {
+    generated_month: currentMonth(),
+    seed_version: SEED_VERSION,
     company: { ...DEMO_COMPANY },
     owner: { name: "Maria Silva", email: "maria@boatrama.com.br" },
     team: DEMO_TEAM,
@@ -376,11 +405,30 @@ export function endDemoSession() {
   }
 }
 
+// Traz para o mês atual os dados de exemplo guardados num mês anterior: refaz as vendas
+// de exemplo (as cadastradas por quem usa a demo continuam) e os prazos da produção.
+export function refreshDemoData(data) {
+  if (!data || (data.generated_month === currentMonth() && data.seed_version === SEED_VERSION)) return data;
+  const seedProducts = (data.products || []).filter((product) => Number(product.weight) > 0);
+  const ownSales = (data.sales || []).filter((sale) => sale.source !== "exemplo");
+  const sales = sortSalesByRecency([...ownSales, ...buildSales(seedProducts)]);
+  const production = (data.production || []).map((order) => {
+    const seed = PRODUCTION[Number(String(order.id).replace("o-", "")) - 1];
+    return seed && order.product_name === seed.product_name ? { ...order, due_date: isoInDays(seed.days) } : order;
+  });
+  return { ...data, sales, production, generated_month: currentMonth(), seed_version: SEED_VERSION };
+}
+
 export function loadDemoData() {
   if (typeof window === "undefined") return buildDemoData();
   try {
     const raw = window.localStorage.getItem(DATA_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const stored = JSON.parse(raw);
+      const fresh = refreshDemoData(stored);
+      if (fresh !== stored) saveDemoData(fresh);
+      return fresh;
+    }
   } catch {
     /* dados corrompidos: recomeça */
   }

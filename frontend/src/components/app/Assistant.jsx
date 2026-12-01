@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { assistantAnswer, businessTrends, currentMonthKey, kpis as computeKpis, monthLongOf, productStats } from "@/lib/analytics";
+import { assistantAnswer, currentMonthKey, monthLongOf } from "@/lib/analytics";
 
 const suggestions = () => [
   `Qual foi meu produto mais vendido em ${monthLongOf(currentMonthKey()).split(" de ")[0]}?`,
@@ -32,10 +32,7 @@ export default function Assistant() {
     }
   }, []);
 
-  const ctx = useMemo(() => {
-    const stats = productStats(sales, products);
-    return { sales, products, inventory, kpis: computeKpis(sales, products), stats, trends: businessTrends(stats) };
-  }, [sales, products, inventory]);
+  const ctx = useMemo(() => ({ sales, products, inventory }), [sales, products, inventory]);
 
   useEffect(() => {
     if (open && messages.length === 0) {
