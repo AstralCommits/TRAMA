@@ -49,7 +49,7 @@ Nesta versão, contas e dados ficam no navegador (`localStorage`), por meio de [
 Os dados de exemplo são gerados em [`src/lib/demoStore.js`](src/lib/demoStore.js) a partir da data do dia:
 
 - seis meses de vendas, do mês atual para trás; o mês atual tem o volume de um mês cheio, distribuído pelos dias que já passaram;
-- cada peça tem uma tendência mensal coerente com as tendências de mercado (tricô e short jeans sobem, vestido cai, moletom e básica ficam estáveis);
+- cada peça tem uma tendência mensal coerente com as tendências de mercado: short jeans, saia, blusa e tricô sobem; vestido, calça jogger e os moletons caem com o calor; a camiseta básica fica estável. Em cada mês do seletor há peças em alta e em queda;
 - quando o mês vira, as vendas de exemplo são refeitas sozinhas e as vendas cadastradas por quem usa a demonstração continuam.
 
 Todas as telas recebem as vendas na mesma ordem, da mais recente para a mais antiga (data e hora do registro), e usam as mesmas regras de [`src/lib/analytics.js`](src/lib/analytics.js) para "mais vendido", crescimento e comparação com o mês anterior.

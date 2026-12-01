@@ -35,8 +35,7 @@ const PRODUCTS = [
     cost: 38.5,
     quantity: 46,
     min_quantity: 20,
-    weight: 1.35,
-    trend: 0.1,
+    monthly_sales: [10, 11, 12, 14, 16, 18],
     photo: photo("6d78edc10eecc2f36390cabb27e87c5e"),
   },
   {
@@ -48,8 +47,7 @@ const PRODUCTS = [
     cost: 32,
     quantity: 9,
     min_quantity: 15,
-    weight: 0.9,
-    trend: 0.03,
+    monthly_sales: [7, 7, 8, 8, 9, 10],
     photo: photo("2a93af33e6b8268efea2d5101cc93f76"),
   },
   {
@@ -61,8 +59,7 @@ const PRODUCTS = [
     cost: 26,
     quantity: 31,
     min_quantity: 15,
-    weight: 0.7,
-    trend: -0.02,
+    monthly_sales: [9, 8, 7, 6, 5, 4],
     photo: photo("2a49d84fee7f1a8ccda2104f7995237c"),
   },
   {
@@ -74,8 +71,7 @@ const PRODUCTS = [
     cost: 14.5,
     quantity: 84,
     min_quantity: 30,
-    weight: 1.2,
-    trend: 0.02,
+    monthly_sales: [10, 11, 10, 11, 11, 11],
     photo: photo("b866af33a8c9316fce40ec729dde9511"),
   },
   {
@@ -87,8 +83,7 @@ const PRODUCTS = [
     cost: 36,
     quantity: 12,
     min_quantity: 12,
-    weight: 1.0,
-    trend: -0.03,
+    monthly_sales: [10, 9, 8, 7, 6, 5],
     photo: photo("4dd647f8e2600a7842d26861e1505bdd"),
   },
   {
@@ -100,8 +95,7 @@ const PRODUCTS = [
     cost: 52,
     quantity: 22,
     min_quantity: 12,
-    weight: 0.8,
-    trend: 0.05,
+    monthly_sales: [9, 8, 8, 7, 6, 5],
     photo: photo("290e70fb18e2e753719bd153a7a7e101"),
   },
   {
@@ -113,8 +107,7 @@ const PRODUCTS = [
     cost: 61,
     quantity: 6,
     min_quantity: 10,
-    weight: 0.55,
-    trend: 0.12,
+    monthly_sales: [3, 4, 5, 6, 7, 8],
     photo: photo("9c560937ebc8a7a4c77f221b951973bd"),
   },
   {
@@ -126,8 +119,7 @@ const PRODUCTS = [
     cost: 48,
     quantity: 18,
     min_quantity: 10,
-    weight: 0.6,
-    trend: -0.07,
+    monthly_sales: [8, 7, 6, 5, 4, 3],
     photo: photo("8f1871d0f7a990b9e0a07c977ad80422"),
   },
   {
@@ -139,8 +131,7 @@ const PRODUCTS = [
     cost: 37,
     quantity: 14,
     min_quantity: 10,
-    weight: 0.65,
-    trend: 0.06,
+    monthly_sales: [4, 5, 6, 6, 7, 8],
     photo: photo("13c788329ebc94a734e5f9dc322932fc"),
   },
   {
@@ -152,8 +143,7 @@ const PRODUCTS = [
     cost: 44,
     quantity: 8,
     min_quantity: 12,
-    weight: 0.75,
-    trend: 0.08,
+    monthly_sales: [5, 6, 7, 8, 9, 11],
     photo: photo("392240f3d5038ad4e8d8adcb53acd4e2"),
   },
 ];
@@ -237,14 +227,13 @@ function currentMonth() {
 }
 
 // Sobe quando o gerador de vendas de exemplo muda, para quem já abriu a demo receber a versão nova.
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 
-// Quanto cada peça cresce (ou cai) por mês nos dados de exemplo. Segue as tendências de
-// mercado acima: short jeans e tricô em alta, vestido em queda, moletom e básica estáveis.
-const SEED_TREND = new Map(PRODUCTS.map((product) => [product.name, product.trend]));
+// Quantas vendas cada peça tem em cada um dos seis meses (do mais antigo ao atual). Segue as
+// tendências de mercado acima: short jeans, saia e tricô sobem; vestido, calça jogger e os
+// moletons caem com o calor; a camiseta básica fica estável.
+const SEED_SERIES = new Map(PRODUCTS.map((product) => [product.name, product.monthly_sales]));
 
-// Vendas de exemplo dos seis meses que terminam no mês atual. O mês atual recebe o volume de
-// um mês cheio, espalhado pelos dias que já passaram, para a demonstração nunca abrir zerada.
 function buildSales(products, today = new Date()) {
   const sales = [];
   for (let monthIndex = 0; monthIndex < 6; monthIndex += 1) {
@@ -255,8 +244,7 @@ function buildSales(products, today = new Date()) {
     const lastDay = isCurrentMonth ? today.getDate() : new Date(year, month + 1, 0).getDate();
 
     products.forEach((product, productIndex) => {
-      const trend = product.trend ?? SEED_TREND.get(product.name) ?? 0.04;
-      const count = Math.max(1, Math.round(product.weight * 8 * (1 + trend) ** monthIndex));
+      const count = SEED_SERIES.get(product.name)?.[monthIndex] ?? 0;
       for (let i = 0; i < count; i += 1) {
         const day = 1 + ((i * 7 + productIndex * 3 + monthIndex) % lastDay);
         const hour = 8 + ((i * 5 + productIndex * 3) % 10);
@@ -322,8 +310,6 @@ export function buildDemoData() {
     price: product.price,
     description: `${product.name} confeccionada no Agreste, com tecido de qualidade e caimento confortável.`,
     photos: [product.photo],
-    weight: product.weight,
-    trend: product.trend,
     created_at: new Date().toISOString(),
   }));
 
@@ -409,7 +395,7 @@ export function endDemoSession() {
 // de exemplo (as cadastradas por quem usa a demo continuam) e os prazos da produção.
 export function refreshDemoData(data) {
   if (!data || (data.generated_month === currentMonth() && data.seed_version === SEED_VERSION)) return data;
-  const seedProducts = (data.products || []).filter((product) => Number(product.weight) > 0);
+  const seedProducts = (data.products || []).filter((product) => SEED_SERIES.has(product.name));
   const ownSales = (data.sales || []).filter((sale) => sale.source !== "exemplo");
   const sales = sortSalesByRecency([...ownSales, ...buildSales(seedProducts)]);
   const production = (data.production || []).map((order) => {

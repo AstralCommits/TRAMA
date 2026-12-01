@@ -100,3 +100,31 @@ describe("consistência entre as telas", () => {
     expect(series.every((month) => month.revenue > 0)).toBe(true);
   });
 });
+
+describe("demonstração com altas e quedas em todos os meses do seletor", () => {
+  it("cada um dos três últimos meses tem várias peças em queda e várias em alta", async () => {
+    const { lastMonthKeys } = await import("@/lib/format");
+    const data = buildDemoData();
+    for (const key of lastMonthKeys(3)) {
+      const stats = productStats(data.sales, data.products, key);
+      expect(stats.filter((item) => item.growth < 0).length).toBeGreaterThanOrEqual(4);
+      expect(stats.filter((item) => item.growth > 0).length).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe("estoque e produção", () => {
+  it("abaixo do mínimo é menos que o mínimo, igual no estoque, nos alertas e no assistente", async () => {
+    const { isLowStock, stockStatus } = await import("@/lib/analytics");
+    expect(isLowStock({ quantity: 9, min_quantity: 10 })).toBe(true);
+    expect(isLowStock({ quantity: 10, min_quantity: 10 })).toBe(false);
+    expect(stockStatus({ quantity: 10, min_quantity: 10 }).id).toBe("proximo");
+  });
+
+  it("ordem com prazo hoje ainda não está atrasada", async () => {
+    const { isLateOrder } = await import("@/lib/analytics");
+    expect(isLateOrder({ status: "em_producao", due_date: "2026-12-01" }, "2026-12-01")).toBe(false);
+    expect(isLateOrder({ status: "em_producao", due_date: "2026-11-30" }, "2026-12-01")).toBe(true);
+    expect(isLateOrder({ status: "concluido", due_date: "2026-11-30" }, "2026-12-01")).toBe(false);
+  });
+});

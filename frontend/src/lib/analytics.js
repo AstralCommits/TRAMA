@@ -19,6 +19,22 @@ export const MARKET_TRENDS = {
   categories: TREND_CATALOG.map((item) => ({ name: item.name, growth: item.growth, note: item.note })),
 };
 
+/* ---------------- estoque e produção ---------------- */
+
+// Mesma regra no estoque, nos alertas e no assistente: abaixo do mínimo é menos que o mínimo.
+export function stockStatus(item) {
+  const quantity = Number(item.quantity) || 0;
+  const min = Number(item.min_quantity) || 0;
+  if (quantity < min) return { id: "baixo", label: "Abaixo do mínimo", tone: "danger" };
+  if (min > 0 && quantity <= min * 1.2) return { id: "proximo", label: "Próximo do mínimo", tone: "warning" };
+  return { id: "regular", label: "Regular", tone: "success" };
+}
+
+export const isLowStock = (item) => stockStatus(item).id === "baixo";
+
+// Atrasada é a ordem não concluída cujo prazo já passou (o prazo de hoje ainda não conta).
+export const isLateOrder = (order, today) => order.status !== "concluido" && Boolean(order.due_date) && order.due_date < today;
+
 /* ---------------- períodos ---------------- */
 
 export function monthOptions(count = 3) {
@@ -354,7 +370,7 @@ export function assistantAnswer(question, ctx) {
   }
 
   if (has("estoque", "acabando", "falta")) {
-    const low = inventory.filter((item) => Number(item.quantity) <= Number(item.min_quantity));
+    const low = inventory.filter(isLowStock);
     if (!low.length) {
       return {
         summary: "Nenhum item do estoque está abaixo do mínimo.",
@@ -437,7 +453,7 @@ export function assistantAnswer(question, ctx) {
   if (has("produzir", "producao", "produção", "fabricar")) {
     const rising = fastestGrowing(stats);
     const hasPrevious = stats.some((item) => item.previous > 0);
-    const low = inventory.filter((item) => Number(item.quantity) <= Number(item.min_quantity));
+    const low = inventory.filter(isLowStock);
     return {
       summary: rising
         ? `Produza mais ${rising.name.toLowerCase()} neste mês.`
