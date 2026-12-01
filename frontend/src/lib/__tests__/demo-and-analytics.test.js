@@ -128,3 +128,11 @@ describe("estoque e produção", () => {
     expect(isLateOrder({ status: "concluido", due_date: "2026-11-30" }, "2026-12-01")).toBe(false);
   });
 });
+
+describe("gráficos da demonstração", () => {
+  it("o faturamento total cresce mês a mês nos seis meses", () => {
+    const data = buildDemoData();
+    const series = monthlySeries(data.sales, 6);
+    for (let i = 1; i < series.length; i += 1) expect(series[i].revenue).toBeGreaterThan(series[i - 1].revenue);
+  });
+});

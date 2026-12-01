@@ -35,7 +35,7 @@ const PRODUCTS = [
     cost: 38.5,
     quantity: 46,
     min_quantity: 20,
-    monthly_sales: [10, 11, 12, 14, 16, 18],
+    monthly_sales: [8, 10, 11, 14, 17, 21],
     photo: photo("6d78edc10eecc2f36390cabb27e87c5e"),
   },
   {
@@ -47,7 +47,7 @@ const PRODUCTS = [
     cost: 32,
     quantity: 9,
     min_quantity: 15,
-    monthly_sales: [7, 7, 8, 8, 9, 10],
+    monthly_sales: [5, 7, 6, 8, 10, 12],
     photo: photo("2a93af33e6b8268efea2d5101cc93f76"),
   },
   {
@@ -59,7 +59,7 @@ const PRODUCTS = [
     cost: 26,
     quantity: 31,
     min_quantity: 15,
-    monthly_sales: [9, 8, 7, 6, 5, 4],
+    monthly_sales: [6, 8, 9, 8, 6, 5],
     photo: photo("2a49d84fee7f1a8ccda2104f7995237c"),
   },
   {
@@ -71,7 +71,7 @@ const PRODUCTS = [
     cost: 14.5,
     quantity: 84,
     min_quantity: 30,
-    monthly_sales: [10, 11, 10, 11, 11, 11],
+    monthly_sales: [8, 10, 9, 10, 11, 11],
     photo: photo("b866af33a8c9316fce40ec729dde9511"),
   },
   {
@@ -83,7 +83,7 @@ const PRODUCTS = [
     cost: 36,
     quantity: 12,
     min_quantity: 12,
-    monthly_sales: [10, 9, 8, 7, 6, 5],
+    monthly_sales: [7, 9, 10, 9, 8, 6],
     photo: photo("4dd647f8e2600a7842d26861e1505bdd"),
   },
   {
@@ -95,7 +95,7 @@ const PRODUCTS = [
     cost: 52,
     quantity: 22,
     min_quantity: 12,
-    monthly_sales: [9, 8, 8, 7, 6, 5],
+    monthly_sales: [7, 9, 10, 9, 7, 6],
     photo: photo("290e70fb18e2e753719bd153a7a7e101"),
   },
   {
@@ -107,7 +107,7 @@ const PRODUCTS = [
     cost: 61,
     quantity: 6,
     min_quantity: 10,
-    monthly_sales: [3, 4, 5, 6, 7, 8],
+    monthly_sales: [2, 4, 4, 6, 8, 10],
     photo: photo("9c560937ebc8a7a4c77f221b951973bd"),
   },
   {
@@ -119,7 +119,7 @@ const PRODUCTS = [
     cost: 48,
     quantity: 18,
     min_quantity: 10,
-    monthly_sales: [8, 7, 6, 5, 4, 3],
+    monthly_sales: [6, 8, 9, 8, 7, 5],
     photo: photo("8f1871d0f7a990b9e0a07c977ad80422"),
   },
   {
@@ -131,7 +131,7 @@ const PRODUCTS = [
     cost: 37,
     quantity: 14,
     min_quantity: 10,
-    monthly_sales: [4, 5, 6, 6, 7, 8],
+    monthly_sales: [3, 4, 6, 7, 9, 11],
     photo: photo("13c788329ebc94a734e5f9dc322932fc"),
   },
   {
@@ -143,7 +143,7 @@ const PRODUCTS = [
     cost: 44,
     quantity: 8,
     min_quantity: 12,
-    monthly_sales: [5, 6, 7, 8, 9, 11],
+    monthly_sales: [4, 5, 7, 8, 10, 12],
     photo: photo("392240f3d5038ad4e8d8adcb53acd4e2"),
   },
 ];
@@ -227,11 +227,11 @@ function currentMonth() {
 }
 
 // Sobe quando o gerador de vendas de exemplo muda, para quem já abriu a demo receber a versão nova.
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 
-// Quantas vendas cada peça tem em cada um dos seis meses (do mais antigo ao atual). Segue as
-// tendências de mercado acima: short jeans, saia e tricô sobem; vestido, calça jogger e os
-// moletons caem com o calor; a camiseta básica fica estável.
+// Quantas vendas cada peça tem em cada um dos seis meses (do mais antigo ao atual). O faturamento
+// total cresce mês a mês; nos três últimos meses, short jeans, saias, blusa e tricô sobem e
+// vestido, calça jogger e os moletons caem com o calor, depois de um pico no inverno.
 const SEED_SERIES = new Map(PRODUCTS.map((product) => [product.name, product.monthly_sales]));
 
 function buildSales(products, today = new Date()) {
