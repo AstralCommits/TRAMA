@@ -4,6 +4,7 @@ import { AlertTriangle, Boxes, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { brl, num } from "@/lib/format";
+import { stockStatus } from "@/lib/analytics";
 import PageHeader from "@/components/app/PageHeader";
 import EmptyState from "@/components/app/EmptyState";
 import StatusPill from "@/components/app/StatusPill";
@@ -17,14 +18,6 @@ export const Route = createFileRoute("/_workspace/app/estoque")({
   head: () => ({ meta: [{ title: "Estoque · TRAMA" }] }),
   component: StockPage,
 });
-
-function stockStatus(item) {
-  const quantity = Number(item.quantity) || 0;
-  const min = Number(item.min_quantity) || 0;
-  if (quantity < min) return { id: "baixo", label: "Abaixo do mínimo", tone: "danger" };
-  if (min > 0 && quantity <= min * 1.2) return { id: "proximo", label: "Próximo do mínimo", tone: "warning" };
-  return { id: "regular", label: "Regular", tone: "success" };
-}
 
 const FILTERS = [
   { id: "todos", label: "Todos" },

@@ -3,14 +3,19 @@ import { FileSpreadsheet, Upload } from "lucide-react";
 import { toast } from "sonner";
 import FormDialog from "./FormDialog";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { brl, dateBR } from "@/lib/format";
+import { brl, dateBR, todayISO } from "@/lib/format";
 
+// Aceita AAAA-MM-DD ou DD/MM/AAAA. Recusa datas que não existem (31/02) e datas futuras.
 function parseDate(value) {
   const text = String(value || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const br = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (br) return `${br[3]}-${br[2].padStart(2, "0")}-${br[1].padStart(2, "0")}`;
-  return null;
+  const [year, month, day] = iso ? [iso[1], iso[2], iso[3]] : br ? [br[3], br[2], br[1]] : [];
+  if (!year) return null;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  if (date.getFullYear() !== Number(year) || date.getMonth() !== Number(month) - 1 || date.getDate() !== Number(day)) return null;
+  const result = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return result <= todayISO() ? result : null;
 }
 
 function toNumber(value) {
@@ -32,7 +37,8 @@ export default function ImportSalesDialog({ open, onOpenChange }) {
     const lines = text.split(/\r?\n/).filter((line) => line.trim());
     const body = lines.slice(1);
     const parsed = body.map((line) => {
-      const cells = line.split(/[,;]/).map((cell) => cell.trim().replace(/^"|"$/g, ""));
+      // Planilha brasileira usa ";" e vírgula decimal; sem ";" na linha, o separador é a vírgula.
+      const cells = line.split(line.includes(";") ? ";" : ",").map((cell) => cell.trim().replace(/^"|"$/g, ""));
       const [productName, quantityText, priceText, dateText] = cells;
       const product = products.find(
         (item) => item.name.toLowerCase() === String(productName || "").toLowerCase()
@@ -42,7 +48,7 @@ export default function ImportSalesDialog({ open, onOpenChange }) {
       const date = parseDate(dateText);
       const problems = [];
       if (!product) problems.push("peça não cadastrada");
-      if (!Number.isFinite(quantity) || quantity <= 0) problems.push("quantidade inválida");
+      if (!Number.isInteger(quantity) || quantity <= 0) problems.push("quantidade inválida");
       if (!Number.isFinite(unitPrice) || unitPrice < 0) problems.push("valor inválido");
       if (!date) problems.push("data inválida");
       return {
@@ -167,8 +173,8 @@ export default function ImportSalesDialog({ open, onOpenChange }) {
         <div className="flex items-start gap-2 rounded-xl bg-secondary/60 px-3 py-2.5">
           <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <p className="text-[12px] leading-relaxed text-muted-foreground">
-            Exemplo: <span className="font-mono text-[11px]">Short jeans,3,89.90,05/11/2026</span>. Peças com nome
-            diferente do catálogo não entram.
+            Exemplo: <span className="font-mono text-[11px]">Short Jeans Cintura Alta;3;89,90;05/11/2026</span> (ou com
+            vírgulas e ponto decimal). Peças com nome diferente do catálogo não entram.
           </p>
         </div>
       </div>

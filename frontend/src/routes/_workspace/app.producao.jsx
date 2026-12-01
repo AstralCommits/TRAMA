@@ -100,7 +100,7 @@ function ProductionPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
         <p className="text-[12.5px] text-muted-foreground">
-          <span className="font-heading text-[18px] font-semibold text-foreground">{totalPieces}</span> peças em produção
+          <span className="font-heading text-[18px] font-semibold text-foreground">{totalPieces}</span> peças a produzir ou em produção
         </p>
         <p className="text-[12.5px] text-muted-foreground">
           <span className="font-heading text-[18px] font-semibold text-foreground">{production.length}</span> ordens no total

@@ -21,7 +21,7 @@ O perfil `prod` não carrega os dados de exemplo nem os usuários de demonstraç
 | [`frontend.yml`](../../.github/workflows/frontend.yml) | PR e push que mudam `frontend/` ou o contrato | tipos do contrato em dia, lint, typecheck, testes e build |
 | [`database.yml`](../../.github/workflows/database.yml) | PR e push que mudam `database/` ou o compose | sobe o MySQL e confere tabelas, views, procedures, triggers e os casos da demonstração |
 | [`docker.yml`](../../.github/workflows/docker.yml) | PR que muda o código; tags `v*` | monta as imagens da API e do front; nas tags, publica no GitHub Container Registry |
-| [`production-smoke.yml`](../../.github/workflows/production-smoke.yml) | PR que muda componentes de produção | sobe o Compose de produção com segredos temporários e valida os serviços e a observabilidade |
+| [`production-smoke.yml`](../../.github/workflows/production-smoke.yml) | sob demanda, pela aba Actions | sobe o Compose de produção com segredos temporários e valida os serviços e a observabilidade |
 | [`codeql.yml`](../../.github/workflows/codeql.yml) | PR, push na `main` e toda segunda-feira | análise de segurança do Java e do TypeScript |
 
 O [Dependabot](../../.github/dependabot.yml) abre PRs semanais para as dependências do npm e do Maven e mensais para as imagens Docker e as actions.
@@ -36,12 +36,12 @@ Em Linux, macOS ou WSL com Docker Engine, Docker Compose, `curl` e `openssl` ins
 bash scripts/testar-producao.sh
 ```
 
-O mesmo teste roda automaticamente em PRs que alterem o back-end, front-end, banco, Compose de produção ou o próprio teste, pelo workflow [`production-smoke.yml`](../../.github/workflows/production-smoke.yml). A execução local não foi realizada neste ambiente quando o Docker não estiver disponível; nesse caso, use o workflow do GitHub Actions como validação.
+O mesmo teste pode ser rodado no GitHub, sem Docker local, pelo workflow [`production-smoke.yml`](../../.github/workflows/production-smoke.yml) (aba Actions → Teste de produção → Run workflow).
 
 ## Publicar uma versão
 
 1. Na `develop`, registre a versão no [CHANGELOG](../../CHANGELOG.md) e leve a `develop` para a `main` por Pull Request.
-2. Defina a variável do repositório `TRAMA_API_URL` (Settings → Secrets and variables → Actions → Variables) com o endereço público do TRAMA, por exemplo `https://trama.exemplo.com.br` (sem `/api` no fim). O front recebe esse endereço no build e chama a API em `/api` no mesmo domínio.
+2. Defina a variável do repositório `TRAMA_API_URL` (Settings → Secrets and variables → Actions → Variables) com o endereço público do TRAMA, por exemplo `https://trama.exemplo.com.br` (sem `/api` no fim). O endereço é passado ao build do front (`VITE_API_URL`) para a ligação com a API, que é a próxima etapa; nesta versão o front guarda os dados no navegador e a API atende em `/api` no mesmo domínio.
 3. Na `main` atualizada, crie a tag e envie:
 
    ```bash

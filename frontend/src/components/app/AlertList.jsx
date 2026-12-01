@@ -1,12 +1,12 @@
 import { AlertTriangle, ArrowRight, PackageSearch, Truck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { todayISO } from "@/lib/format";
+import { isLateOrder, isLowStock } from "@/lib/analytics";
 
 export default function AlertList({ inventory = [], production = [] }) {
-  const lowStock = inventory.filter((item) => Number(item.quantity) <= Number(item.min_quantity));
-  const late = production.filter(
-    (order) => order.status !== "concluido" && order.due_date && order.due_date <= todayISO()
-  );
+  const today = todayISO();
+  const lowStock = inventory.filter(isLowStock);
+  const late = production.filter((order) => isLateOrder(order, today));
 
   const alerts = [];
   if (lowStock.length) {

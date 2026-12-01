@@ -2,8 +2,8 @@
 
 | Campo | Informação |
 |---|---|
-| Versão | 1.1 — 26/11/2026 (instalação pelo repositório único TRAMA); 1.0 — 09/11/2026 |
-| Público | Parte A: quem vai instalar e rodar (equipe, professores, banca). Parte B: quem vai usar (ADMIN e EMPRESARIO) |
+| Versão | 1.2 — 01/12/2026 (manual do front atual); 1.1 — 26/11/2026 (instalação pelo repositório único TRAMA); 1.0 — 09/11/2026 |
+| Público | Parte A: quem vai instalar e rodar (equipe, professores, banca). Parte B: quem vai usar a plataforma (donos de confecção e equipe) |
 
 ---
 
@@ -16,7 +16,7 @@
 | Git | qualquer recente | Baixar o repositório |
 | Docker Desktop | 4.x | Subir banco, API e front juntos |
 | JDK | 21 | Rodar a API sem Docker (opcional) |
-| Node.js | 22.22 ou superior | Rodar o front sem Docker (opcional) |
+| Node.js | 22.12 ou superior | Rodar o front sem Docker (opcional) |
 
 Portas livres: **3307** (MySQL), **8080** (API), **3000** (Front-end).
 
@@ -77,13 +77,11 @@ Conferir: `http://localhost:8080/api/health` → `{"status":"UP", ...}`.
 
 ```bash
 cd frontend
-cp .env.example .env          # Windows: Copy-Item .env.example .env
-# no .env: VITE_API_URL=http://localhost:8080
 npm install
 npm run dev
 ```
 
-Abrir `http://localhost:3000`.
+Abrir `http://localhost:3000`. Nesta versão o front guarda contas e dados no próprio navegador e não precisa da API para funcionar; a API e o banco são testados pelo Swagger (`http://localhost:8080/swagger-ui.html`) e pelos arquivos de exemplo em `backend/api-examples.http`.
 
 ### A.6 Problemas comuns
 
@@ -92,68 +90,70 @@ Abrir `http://localhost:3000`.
 | API para com "Schema-validation" ou erro do Flyway | Banco criado antes do Flyway | `docker compose down -v && docker compose up -d` |
 | `seed` para com "o seed não terminou" | Carga interrompida, ou cadastros feitos antes do seed | `docker compose down -v && docker compose up -d` (apaga os dados) |
 | API: "Communications link failure" | Porta errada | Conferir `DB_URL` com porta **3307** |
-| Telas com "Não foi possível conectar à API" | API parada ou `.env` sem `VITE_API_URL` | Subir a API; conferir o `.env` e reiniciar `npm run dev` |
-| Toda chamada responde 401 | Sessão expirada | Sair e entrar de novo |
+| API responde 401 | Token ausente ou vencido | Fazer `POST /api/auth/login` de novo e enviar `Authorization: Bearer <token>` |
+| Conta do front sumiu | Os dados do front ficam no navegador | Usar o mesmo navegador, fora da janela anônima, ou criar a conta de novo |
 | `Port 3307 is already allocated` | Outro MySQL rodando | Parar o outro ou definir `MYSQL_PORT` antes do `docker compose up` |
 
 ---
 
 ## Parte B — Manual do usuário
 
-### B.1 Perfis
+Esta parte descreve o front-end desta versão. Contas e dados ficam no navegador de quem usa; a ligação com a API é a próxima etapa (ver [Descrição de arquitetura](../arquitetura/descricao-arquitetura-42010.md), COR-04).
+
+### B.1 Entrar
+
+Na página inicial, clique em **Entrar**. Há três caminhos:
+
+| Caminho | O que acontece |
+|---|---|
+| **Demonstração** | Escolha um perfil e entre na Confecção Boa Trama, com seis meses de vendas de exemplo que sempre terminam no mês atual. |
+| **Sou dono(a)** | **Criar conta da empresa** abre o cadastro em três passos (empresa com CNPJ válido, responsável e senha) e entra no painel vazio. **Já tenho conta** abre o login. |
+| **Tenho um código** | Explica o código de acesso da equipe, que passa a valer com o servidor, e abre a demonstração no perfil Funcionário. |
+
+Na demonstração, o seletor **Ver como** no topo troca o perfil a qualquer momento:
 
 | Perfil | Pode |
 |---|---|
-| ADMIN | Tudo: cadastros, vendas, cenários e consultas |
-| EMPRESARIO | Consultar dashboard, tendências e cenários |
+| Administrador | Ver e alterar tudo |
+| Responsável por setor | Alterar vendas, catálogo, estoque, clientes e produção; só ver indicadores, tendências, comparar e simular |
+| Funcionário | Só ver início, vendas, catálogo, tendências, estoque, clientes e produção |
 
-Usuários de demonstração (só para a apresentação; senhas no README da API, nunca reais).
+A tabela completa fica em **Empresa → Equipe e acesso**.
 
-### B.2 Entrar
+### B.2 Início
 
-1. Abra o TRAMA e clique em **Entrar**.
-2. Informe e-mail e senha.
-3. Você cai no **Dashboard**. Se errar a senha, aparece "E-mail ou senha inválidos".
+Mostra o faturamento, as peças e o ticket médio do mês, com a variação sobre o mês anterior, o **mais vendido** (a peça com mais peças vendidas no mês), o gráfico dos últimos 6 meses, as vendas por categoria, os alertas (estoque abaixo do mínimo e produção atrasada) e as últimas vendas, da mais recente para a mais antiga.
 
-### B.3 Consultar o dashboard (EMPRESARIO e ADMIN)
+### B.3 Vendas
 
-1. Escolha **mês/ano inicial**, **mês/ano final** e, se quiser, a **cidade**.
-2. Os cards mostram **faturamento total**, **peças vendidas** e **categoria líder**; o gráfico mostra o faturamento por categoria.
-3. Se não houver vendas no período: "Não há dados para o período selecionado". Amplie o período.
+1. Escolha o mês no seletor (o atual e os dois anteriores).
+2. **Cadastrar venda:** escolha a peça, a quantidade, a cidade, o canal, o valor e a data (até hoje). A venda aparece no topo da lista, com a foto da peça.
+3. **Importar planilha:** envie um CSV com as colunas peça, quantidade, valor e data, por exemplo `Short Jeans Cintura Alta;3;89,90;05/11/2026`. A tela mostra cada linha antes de importar; linhas com peça fora do catálogo, quantidade fracionada ou data inválida ou futura não entram.
 
-### B.4 Ver tendências
+### B.4 Indicadores, Comparar e Simular
 
-1. No dashboard, clique em **Tendências** (ou na categoria no gráfico).
-2. Cada categoria aparece com a variação em relação ao período anterior de mesmo tamanho:
-   - **ALTA** — subiu 5% ou mais;
-   - **QUEDA** — caiu 5% ou mais;
-   - **ESTÁVEL** — variou menos de 5%;
-   - **Sem base** — não houve vendas no período anterior para comparar.
-3. A lista vem ordenada do maior crescimento para o menor.
+1. Em **Indicadores**, escolha o mês: os cards, a síntese, as categorias, as cidades, os canais e o ranking de produtos seguem o mês escolhido e comparam com o mês anterior.
+2. **Comparar produtos** põe duas peças lado a lado (peças, faturamento, preço médio e variação no mês) e mostra a posição da confecção na região.
+3. **Simular queda** mostra o faturamento do mês com uma queda de 0% a 80%: **faturamento simulado = faturamento do mês × (1 − queda ÷ 100)**. Exemplo: R$ 20.000 com 30% de queda → R$ 14.000. As simulações podem ser salvas.
+4. Nas duas telas, a seta do topo volta para Indicadores.
 
-### B.5 Simular a concorrência
+### B.5 Tendências
 
-1. Abra **Cenários**.
-2. Escolha a categoria e o período.
-3. Arraste o controle de **impacto da concorrência** (0% a 100%).
-4. A tela mostra o faturamento real, o hipotético e a diferença, junto com a fórmula:
-   **faturamento hipotético = faturamento real × (1 − impacto ÷ 100)**.
-   Exemplo: R$ 20.000 com 30% de impacto → R$ 14.000 (perda de R$ 6.000).
-5. ADMIN: dê um nome e clique em **Salvar cenário**. Os cenários salvos ficam na lista abaixo.
+- **Seu negócio:** compara o mês escolhido com o anterior e separa as peças **em alta** e **em queda**, com a variação e a evolução dos últimos 6 meses.
+- **Mercado:** tendências de exemplo do Agreste (alta, estável e queda).
 
-### B.6 Cadastros (somente ADMIN)
+### B.6 Catálogo, Estoque, Clientes e fornecedores, Produção
 
-| Cadastro | Campos | Regras |
-|---|---|---|
-| Categoria | Nome (até 50 caracteres) | Não pode repetir |
-| Confecção | Nome, cidade, porte, tipo | Cidade: Toritama, Caruaru ou Santa Cruz do Capibaribe |
-| Venda mensal | Confecção, categoria, mês/ano, quantidade, faturamento, origem do dado, nome da fonte | Uma venda por confecção + categoria + mês; valores não podem ser negativos |
+| Tela | O que faz |
+|---|---|
+| Catálogo | Peças com foto, preço, tamanhos e etiquetas; filtros por categoria, etiqueta, tamanho e preço |
+| Estoque | Quantidade, custo e mínimo de cada peça; **abaixo do mínimo** é quantidade menor que o mínimo |
+| Clientes e fornecedores | Contatos com cidade, telefone e observações |
+| Produção | Ordens em três colunas (a produzir, em produção, concluído); uma ordem fica **atrasada** depois do dia do prazo |
 
-Ao salvar, aparece uma confirmação. Se algum campo estiver errado, a mensagem diz qual.
+### B.7 Assistente e saída
 
-### B.7 Sair
-
-Clique no seu nome no topo e em **Sair**.
+O botão redondo no canto inferior abre o **assistente**, que responde com os dados da conta: vendas do mês, mais vendido, cidade que mais compra, categoria, estoque, o que cresceu ou caiu e o que produzir. Para sair, clique no seu nome no topo e em **Sair**.
 
 ### B.8 Privacidade
 

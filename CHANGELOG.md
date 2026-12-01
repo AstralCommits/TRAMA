@@ -4,6 +4,18 @@ As mudanças do repositório TRAMA ficam registradas aqui, no formato do [Keep a
 
 ## [Não lançado]
 
+### Front-end
+
+- O front passou a ser o protótipo da TRAMA em React 19 com TanStack Router, com contas e dados no navegador; a ligação com a API é a próxima etapa e troca só `src/api/client.js`.
+- Os dados da demonstração acompanham a data atual: seis meses de vendas até o mês corrente, refeitos sozinhos quando o mês vira, com tendências por peça coerentes com o mercado.
+- Todas as telas usam a mesma ordem de vendas (mais recente primeiro) e as mesmas regras de "mais vendido" e crescimento; a venda cadastrada aparece no topo.
+- O assistente compara o mês com o anterior usando todas as vendas; Indicadores segue o mês escolhido; Comparar e Simular voltam para Indicadores.
+
+### Repositório
+
+- `production-smoke.yml` virou um workflow sob demanda (antes era um script na pasta de workflows) e o script atualizado ficou em `scripts/testar-producao.sh`.
+- `mvnw` e o teste de produção ficaram executáveis; saiu o `trama-swagger-exemplos.patch` solto na raiz.
+
 ## [1.0.0] - 2026-11-28
 
 ### Segurança

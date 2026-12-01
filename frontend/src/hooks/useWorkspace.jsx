@@ -10,6 +10,7 @@ import {
   saveDemoData,
   setDemoProfile,
 } from "@/lib/demoStore";
+import { sortSalesByRecency } from "@/lib/format";
 
 const WorkspaceContext = createContext(null);
 
@@ -165,7 +166,10 @@ export function WorkspaceProvider({ children }) {
       if (demo) {
         persistDemo((prev) => ({
           ...prev,
-          sales: [...rows.map((row) => ({ id: crypto.randomUUID(), ...row })), ...prev.sales],
+          sales: [
+            ...rows.map((row) => ({ id: crypto.randomUUID(), created_date: new Date().toISOString(), ...row })),
+            ...prev.sales,
+          ],
         }));
         return;
       }
@@ -445,6 +449,9 @@ export function WorkspaceProvider({ children }) {
     };
   }, [demo, persistDemo, refresh]);
 
+  // Toda tela recebe as vendas na mesma ordem: a mais recente primeiro.
+  const sortedSales = useMemo(() => sortSalesByRecency(data.sales || []), [data.sales]);
+
   const value = useMemo(
     () => ({
       ready,
@@ -454,6 +461,7 @@ export function WorkspaceProvider({ children }) {
       profileLabel: PROFILE_LABELS[profile],
       user,
       ...data,
+      sales: sortedSales,
       team: data.team?.length ? data.team : demo ? DEMO_TEAM : [],
       permission,
       canEdit: (area) => permission(area) === "edit",
@@ -487,7 +495,7 @@ export function WorkspaceProvider({ children }) {
       deleteProductionOrder: collectionOps.production.remove,
     }),
     [
-      ready, mode, demo, profile, user, data, permission, addSale, addSales, addProduct, updateProduct,
+      ready, mode, demo, profile, user, data, sortedSales, permission, addSale, addSales, addProduct, updateProduct,
       deleteProduct, addCategory, renameCategory, deleteCategory, renameTag, deleteTag, saveSimulation,
       deleteSimulation, updateCompany, updateOwnerName, updateTeamMember, changeProfile, resetDemo, leaveDemo, refresh,
       collectionOps,

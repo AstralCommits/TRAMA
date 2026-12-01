@@ -39,27 +39,19 @@ function IndicatorsPage() {
   const monthSales = useMemo(() => salesInMonth(sales, month), [sales, month]);
   const shares = useMemo(() => categoryShares(sales, month), [sales, month]);
   const series = useMemo(() => monthlySeries(sales, 6), [sales]);
-  const stats = useMemo(
-    () => productStats(sales, products).filter((item) => item.qty > 0).sort((a, b) => b.revenue - a.revenue),
-    [sales, products]
-  );
+  const stats = useMemo(() => productStats(sales, products, month), [sales, products, month]);
   const cities = useMemo(() => groupBy(monthSales, "city"), [monthSales]);
   const channels = useMemo(() => groupBy(monthSales, "channel"), [monthSales]);
   const synthesis = useMemo(() => monthSynthesis(sales, month, products), [sales, month, products]);
 
-  const monthStats = useMemo(() => {
-    const map = new Map();
-    monthSales.forEach((sale) => {
-      const row = map.get(sale.product_id) || { revenue: 0, qty: 0 };
-      row.revenue += Number(sale.total) || 0;
-      row.qty += Number(sale.quantity) || 0;
-      map.set(sale.product_id, row);
-    });
-    return stats
-      .map((item) => ({ ...item, monthRevenue: map.get(item.id)?.revenue || 0, monthQty: map.get(item.id)?.qty || 0 }))
-      .filter((item) => item.monthQty > 0)
-      .sort((a, b) => b.monthRevenue - a.monthRevenue);
-  }, [monthSales, stats]);
+  const monthStats = useMemo(
+    () =>
+      stats
+        .filter((item) => item.currentQty > 0)
+        .map((item) => ({ ...item, monthRevenue: item.current, monthQty: item.currentQty }))
+        .sort((a, b) => b.monthRevenue - a.monthRevenue),
+    [stats]
+  );
 
   return (
     <div>

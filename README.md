@@ -43,24 +43,24 @@ Projeto Integrador do curso de Análise e Desenvolvimento de Sistemas do Senac R
 - **Cadastros:** categorias, confecções e lançamentos mensais.
 - **Perfis de acesso:** administrador e empresário, e cada empresário só vê os dados da própria confecção.
 - **Auditoria:** o banco registra toda alteração e exclusão de lançamento.
-- **Demonstração:** a Confecção Fio do Agreste já vem com dados fictícios para conhecer o sistema.
+- **Demonstração:** no banco, a Confecção Fio do Agreste já vem com dados fictícios; no front, a demonstração abre a Confecção Boa Trama com seis meses de vendas que sempre terminam no mês atual.
 
 ## Arquitetura
 
 ```mermaid
 flowchart LR
-    U[Navegador] -->|HTTP :3000| W[Front-end<br/>React + React Router]
-    W -->|REST + JWT :8080| A[Back-end<br/>Spring Boot]
+    U[Navegador] -->|HTTP :3000| W[Front-end<br/>React + TanStack Router]
+    W -.->|REST + JWT :8080<br/>próxima etapa| A[Back-end<br/>Spring Boot]
     A -->|JPA| D[(MySQL 8<br/>confeccoes)]
 ```
 
-O front conversa com a API por REST, com um token JWT. A API é a única parte que acessa o banco. Com a demonstração ou com uma conta criada só no navegador, o front funciona sem a API e guarda os dados localmente.
+A API é a única parte que acessa o banco e é documentada pelo contrato OpenAPI em [`docs/api/openapi.json`](docs/api/openapi.json). Nesta versão, o front guarda contas e dados no navegador, com a mesma interface de dados do contrato; a ligação com a API é a próxima etapa e troca só o arquivo [`frontend/src/api/client.js`](frontend/src/api/client.js). Os detalhes estão no [README do front-end](frontend/README.md).
 
 ## Tecnologias
 
 | Parte | Tecnologias |
 |---|---|
-| Front-end | React 19, React Router 8, Vite 8, Tailwind CSS, TypeScript, Vitest |
+| Front-end | React 19, TanStack Router, Vite 7, Tailwind CSS, Vitest, oxlint |
 | Back-end | Java 21, Spring Boot 3.3 (Web, Data JPA, Validation, Security), JWT, SpringDoc OpenAPI, JaCoCo |
 | Banco de dados | MySQL 8 (procedures, triggers, views), SQLite como alternativa local |
 | Infraestrutura | Docker Compose, GitHub Actions, GitHub Container Registry, CodeQL, Dependabot, Spring Boot Actuator e Prometheus |
@@ -118,7 +118,7 @@ Os usuários para entrar no sistema estão no [README do banco](database/README.
 |---|---|---|
 | Banco | MySQL 8 | [database/README.md](database/README.md#como-executar) |
 | Back-end | Java 21 | [backend/README.md](backend/README.md#como-rodar) |
-| Front-end | Node.js 22.22+ | [frontend/README.md](frontend/README.md#como-rodar) |
+| Front-end | Node.js 22.12+ | [frontend/README.md](frontend/README.md#como-rodar) |
 
 O Back-end também roda sozinho, com um banco H2 em memória, e o Front-end roda sozinho no modo demonstração.
 

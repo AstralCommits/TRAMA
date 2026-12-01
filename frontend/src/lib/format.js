@@ -68,3 +68,11 @@ export const initials = (name = "") =>
     .map((part) => part[0])
     .join("")
     .toUpperCase() || "TR";
+// Mais recente primeiro: pela data da venda e, no mesmo dia, pela hora em que foi registrada.
+export const sortSalesByRecency = (sales) =>
+  [...sales].sort(
+    (a, b) =>
+      String(b.date || "").localeCompare(String(a.date || "")) ||
+      String(b.created_date || "").localeCompare(String(a.created_date || "")) ||
+      String(b.id || "").localeCompare(String(a.id || ""))
+  );
