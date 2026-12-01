@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronDown, Info, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Info, Minus, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import {
   TREND_CATALOG,
@@ -221,7 +221,7 @@ function TrendsPage() {
           <div>
             <h2 className="font-heading text-[17px] font-semibold text-foreground">Tendências do seu negócio</h2>
             <p className="text-[12.5px] text-muted-foreground">
-              Comparação de {monthLongOf(month).split(" de ")[0]} com {monthLongOf(prevKey).split(" de ")[0]}. Só meses já fechados.
+              Comparação de {monthLongOf(month).split(" de ")[0]} com {monthLongOf(prevKey).split(" de ")[0]}.
             </p>
           </div>
           <PeriodSelector value={month} onChange={setMonth} />
@@ -308,8 +308,19 @@ function TrendsPage() {
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold text-foreground">{row.name}</p>
                 <p className="text-[11.5px] text-muted-foreground">{brl(row.current)} no mês</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[11.5px] font-semibold text-success">
-                  <ArrowUpRight className="h-3 w-3" /> {pctLabel(row.growth)} vs. mês anterior
+                <p
+                  className={`mt-0.5 flex items-center gap-1 text-[11.5px] font-semibold ${
+                    row.growth > 0 ? "text-success" : row.growth < 0 ? "text-destructive" : "text-muted-foreground"
+                  }`}
+                >
+                  {row.growth > 0 ? (
+                    <ArrowUpRight className="h-3 w-3" />
+                  ) : row.growth < 0 ? (
+                    <ArrowDownRight className="h-3 w-3" />
+                  ) : (
+                    <Minus className="h-3 w-3" />
+                  )}{" "}
+                  {pctLabel(row.growth)} vs. mês anterior
                 </p>
               </div>
             </div>

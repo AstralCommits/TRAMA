@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Shirt, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { productStats } from "@/lib/analytics";
+import { productStats, topSeller } from "@/lib/analytics";
 import PageHeader from "@/components/app/PageHeader";
 import EmptyState from "@/components/app/EmptyState";
 import ProductCard from "@/components/app/ProductCard";
@@ -63,7 +63,7 @@ function CatalogPage() {
 
   const badges = useMemo(() => {
     const map = new Map();
-    const top = [...stats].filter((item) => item.current > 0).sort((a, b) => b.current - a.current)[0];
+    const top = topSeller(stats);
     if (top) map.set(top.id, { tone: "top", label: "Mais vendido" });
     stats.forEach((item) => {
       if (item.growth > 15 && item.current > 0 && item.id !== top?.id) map.set(item.id, { tone: "up", label: "Em alta" });

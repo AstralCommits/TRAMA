@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BarChart3, Coins, Package, Plus, Sparkles, Ticket, TrendingUp } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { categoryShares, currentMonthKey, monthTotals, monthLongOf, monthlySeries, productStats, variation } from "@/lib/analytics";
+import { categoryShares, currentMonthKey, monthTotals, monthLongOf, monthlySeries, productStats, topSeller, variation } from "@/lib/analytics";
 import { brl, dateBR, num, todayISO } from "@/lib/format";
 import KpiCard from "@/components/app/KpiCard";
 import RevenueChart from "@/components/app/RevenueChart";
@@ -30,21 +30,13 @@ function HomePage() {
   const monthKey = currentMonthKey();
 
   const totals = useMemo(() => monthTotals(sales, monthKey), [sales, monthKey]);
-  const delta = useMemo(() => {
-    const series = monthlySeries(sales, 2);
-    return variation(series[1]?.revenue || 0, series[0]?.revenue || 0);
-  }, [sales]);
-  const piecesDelta = useMemo(() => {
-    const series = monthlySeries(sales, 2);
-    return variation(series[1]?.pieces || 0, series[0]?.pieces || 0);
-  }, [sales]);
+  const series = useMemo(() => monthlySeries(sales, 6), [sales]);
+  const lastMonth = series[series.length - 2];
+  const delta = variation(totals.revenue, lastMonth?.revenue || 0);
+  const piecesDelta = variation(totals.pieces, lastMonth?.pieces || 0);
   const stats = useMemo(() => productStats(sales, products), [sales, products]);
   const shares = useMemo(() => categoryShares(sales, monthKey), [sales, monthKey]);
-  const series = useMemo(() => monthlySeries(sales, 6), [sales]);
-  const top = useMemo(
-    () => [...stats].filter((item) => item.current > 0).sort((a, b) => b.current - a.current)[0] || null,
-    [stats]
-  );
+  const top = useMemo(() => topSeller(stats), [stats]);
 
   const today = todayISO();
   const todaySales = sales.filter((sale) => sale.date === today);
@@ -122,7 +114,7 @@ function HomePage() {
           icon={Sparkles}
           label="Mais vendido"
           text={top?.name || "Sem vendas ainda"}
-          badge={top ? `${num(top.qty)} peças` : undefined}
+          badge={top ? `${num(top.currentQty)} peças no mês` : undefined}
           hint="A peça que mais saiu neste mês."
         />
       </div>

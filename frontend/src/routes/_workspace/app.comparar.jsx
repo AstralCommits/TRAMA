@@ -26,10 +26,10 @@ function CompareBar({ label, a, b, format }) {
       </div>
       <div className="mt-1.5 flex items-center gap-2">
         <div className="flex flex-1 justify-end overflow-hidden rounded-full bg-secondary">
-          <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(a / max) * 100}%` }} />
+          <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(Math.max(a, 0) / max) * 100}%` }} />
         </div>
         <div className="flex flex-1 overflow-hidden rounded-full bg-secondary">
-          <div className="h-1.5 rounded-full bg-accent" style={{ width: `${(b / max) * 100}%` }} />
+          <div className="h-1.5 rounded-full bg-accent" style={{ width: `${(Math.max(b, 0) / max) * 100}%` }} />
         </div>
       </div>
     </div>
@@ -122,10 +122,10 @@ function ComparePage() {
               </div>
 
               <div className="mt-4 divide-y divide-border/60">
-                <CompareBar label="Peças vendidas" a={left.qty} b={right.qty} format={num} />
-                <CompareBar label="Faturamento" a={left.revenue} b={right.revenue} format={brl} />
+                <CompareBar label="Peças vendidas (total)" a={left.qty} b={right.qty} format={num} />
+                <CompareBar label="Faturamento (total)" a={left.revenue} b={right.revenue} format={brl} />
                 <CompareBar label="Preço médio" a={left.avgPrice} b={right.avgPrice} format={brl} />
-                <CompareBar label="Variação no mês" a={Math.max(left.growth, 0)} b={Math.max(right.growth, 0)} format={pctLabel} />
+                <CompareBar label="Variação no mês" a={left.growth} b={right.growth} format={pctLabel} />
               </div>
 
               <p className="mt-4 rounded-xl bg-background/70 px-3 py-2.5 text-[13px] leading-relaxed text-foreground">
@@ -207,7 +207,7 @@ function ComparePage() {
           <div className="flex items-start gap-2 rounded-xl border border-border bg-card/60 px-3 py-2.5">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <p className="text-[12px] leading-relaxed text-muted-foreground">
-              Comparações usam apenas meses já fechados, nunca anos futuros.
+              A posição na região usa o faturamento do mês atual, contado até hoje.
             </p>
           </div>
         </TabsContent>

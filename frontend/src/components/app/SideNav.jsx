@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Logo, { LogoMark } from "@/components/site/Logo";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { parentOf } from "@/lib/access";
 
 export const NAV_SECTIONS = [
   {
@@ -39,7 +40,8 @@ export const NAV_SECTIONS = [
 
 
 export default function SideNav({ collapsed = false, onToggle, onNavigate, mobile = false }) {
-  const { pathname } = useLocation();
+  const { pathname: currentPath } = useLocation();
+  const pathname = parentOf(currentPath)?.to || currentPath;
   const { permission, demo, profileLabel } = useWorkspace();
 
   const sections = NAV_SECTIONS.map((section) => ({
@@ -91,6 +93,7 @@ export default function SideNav({ collapsed = false, onToggle, onNavigate, mobil
                   <Link
                     key={item.to}
                     to={item.to}
+                    activeOptions={{ exact: true }}
                     onClick={onNavigate}
                     title={item.label}
                     aria-current={active ? "page" : undefined}
