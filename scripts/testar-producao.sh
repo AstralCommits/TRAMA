@@ -14,6 +14,8 @@ cleanup() {
   rm -f .env.prod.smoke
 }
 trap cleanup EXIT
+# Em qualquer falha, mostra o estado e os logs antes da limpeza.
+trap '"${COMPOSE[@]}" ps || true; "${COMPOSE[@]}" logs --no-color api banco || true' ERR
 
 command -v docker >/dev/null || { echo "ERRO: Docker não encontrado." >&2; exit 1; }
 command -v openssl >/dev/null || { echo "ERRO: openssl não encontrado." >&2; exit 1; }
@@ -41,37 +43,30 @@ ENV
 docker build -t "$API_IMAGE:$TAG" backend
 docker build --build-arg VITE_API_URL=http://localhost:18080 -t "$WEB_IMAGE:$TAG" frontend
 
+# --wait já espera os healthchecks dos containers.
 "${COMPOSE[@]}" up -d --wait
 
-API_URL="http://localhost:18080"
-WEB_URL="http://localhost:13000"
+API_URL="http://127.0.0.1:18080"
+WEB_URL="http://127.0.0.1:13000"
 
-for attempt in $(seq 1 60); do
-  if curl --silent --fail "$API_URL/actuator/health" >/dev/null; then break; fi
-  if [ "$attempt" -eq 60 ]; then
-    "${COMPOSE[@]}" ps
-    "${COMPOSE[@]}" logs --no-color api banco
-    echo "ERRO: API não ficou saudável." >&2
-    exit 1
-  fi
-  sleep 5
-done
+# A porta de gerenciamento (8081) não é publicada no host; consulta por dentro da rede Docker.
+API_CONTAINER="$("${COMPOSE[@]}" ps -q api)"
+NETWORK="$(docker inspect -f '{{range $name, $value := .NetworkSettings.Networks}}{{$name}}{{end}}' "$API_CONTAINER")"
+curl_na_rede() { docker run --rm --network "$NETWORK" curlimages/curl:8.12.1 "$@"; }
 
-# O cabeçalho de correlação deve ser devolvido pela API.
+# Saúde, readiness e métricas pelo management port.
+curl_na_rede --fail --silent --show-error http://api:8081/actuator/health >/dev/null
+curl_na_rede --fail --silent --show-error http://api:8081/actuator/health/readiness >/dev/null
+curl_na_rede --fail --silent --show-error http://api:8081/actuator/prometheus | grep -q 'http_server_requests'
+
+# O cabeçalho de correlação deve ser devolvido pela API (porta 8080).
+# Sem --fail de propósito: basta a API responder, mesmo com 401/404.
 REQUEST_ID="smoke-test-2026"
 RESPONSE_HEADERS="$(mktemp)"
 curl --silent --show-error --output /dev/null --dump-header "$RESPONSE_HEADERS" \
-  -H "X-Request-Id: $REQUEST_ID" "$API_URL/actuator/health"
+  -H "X-Request-Id: $REQUEST_ID" "$API_URL/"
 grep -qi "^X-Request-Id: $REQUEST_ID" "$RESPONSE_HEADERS"
 rm -f "$RESPONSE_HEADERS"
-
-# A porta de gerenciamento não é publicada no host; consulta por dentro da rede Docker.
-API_CONTAINER="$("${COMPOSE[@]}" ps -q api)"
-NETWORK="$(docker inspect -f '{{range $name, $value := .NetworkSettings.Networks}}{{$name}}{{end}}' "$API_CONTAINER")"
-docker run --rm --network "$NETWORK" curlimages/curl:8.12.1 \
-  --fail --silent --show-error http://api:8081/actuator/health/readiness >/dev/null
-docker run --rm --network "$NETWORK" curlimages/curl:8.12.1 \
-  --fail --silent --show-error http://api:8081/actuator/prometheus | grep -q 'http_server_requests'
 
 # O front deve responder e o log da API deve estar em JSON.
 curl --silent --show-error --fail "$WEB_URL/api/health" >/dev/null
